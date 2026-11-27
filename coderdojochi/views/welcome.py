@@ -6,7 +6,6 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
-from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
 
@@ -17,6 +16,7 @@ from coderdojochi.models import Guardian
 from coderdojochi.models import Meeting
 from coderdojochi.models import Mentor
 from coderdojochi.models import Session
+from coderdojochi.onboarding import intent
 from coderdojochi.util import email
 
 logger = logging.getLogger(__name__)
@@ -27,16 +27,13 @@ class WelcomeView(TemplateView):
 
     @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
-        next_url = request.GET.get("next")
-        kwargs["next_url"] = next_url
+        intent.intent_from_legacy_next(request)
         # Check for redirect condition on mentor, otherwise pass as kwarg
         if getattr(request.user, "role", False) == "mentor" and request.method == "GET":
             mentor = get_object_or_404(Mentor, user=request.user)
 
             if mentor.first_name:
-                if next_url:
-                    return redirect(next_url)
-                return redirect("account_home")
+                return redirect(intent.next_url(request))
 
             kwargs["mentor"] = mentor
         return super().dispatch(request, *args, **kwargs)
@@ -49,7 +46,6 @@ class WelcomeView(TemplateView):
         role = getattr(user, "role", False)
 
         context["role"] = role
-        context["next_url"] = kwargs["next_url"]
 
         if mentor:
             account = mentor
@@ -75,21 +71,20 @@ class WelcomeView(TemplateView):
     def post(self, request, *args, **kwargs):
         user = request.user
         role = getattr(user, "role", False)
-        next_url = kwargs["next_url"]
 
         if role:
             if role == "mentor":
                 account = get_object_or_404(Mentor, user=user)
-                return self.update_account(request, account, next_url)
+                return self.update_account(request, account)
             account = get_object_or_404(Guardian, user=user)
 
             if not account.phone or not account.zip:
-                return self.update_account(request, account, next_url)
+                return self.update_account(request, account)
 
-            return self.add_student(request, account, next_url)
-        return self.create_new_user(request, user, next_url)
+            return self.add_student(request, account)
+        return self.create_new_user(request, user)
 
-    def update_account(self, request, account, next_url):
+    def update_account(self, request, account):
         if isinstance(account, Mentor):
             form = MentorForm(request.POST, instance=account)
             role = "mentor"
@@ -99,14 +94,7 @@ class WelcomeView(TemplateView):
         if form.is_valid():
             form.save()
             messages.success(request, "Profile information saved.")
-            if next_url:
-                if "enroll" in request.GET:
-                    next_url = f"{next_url}?enroll=True"
-            elif isinstance(account, Mentor):
-                next_url = "account_home"
-            else:
-                next_url = "welcome"
-            return redirect(next_url)
+            return redirect(intent.next_url(request))
 
         return render(
             request,
@@ -115,23 +103,18 @@ class WelcomeView(TemplateView):
                 "form": form,
                 "role": role,
                 "account": account,
-                "next_url": next_url,
             },
         )
 
-    def add_student(self, request, account, next_url):
+    def add_student(self, request, account):
         form = StudentForm(request.POST)
         if form.is_valid():
             new_student = form.save(commit=False)
             new_student.guardian = account
             new_student.save()
+            intent.set_last_student(request, new_student.id)
             messages.success(request, "Student Registered.")
-            if next_url:
-                if "enroll" in request.GET:
-                    next_url = f"{next_url}?enroll=True&student={new_student.id}"
-            else:
-                next_url = "welcome"
-            return redirect(next_url)
+            return redirect(intent.next_url(request))
 
         return render(
             request,
@@ -140,12 +123,11 @@ class WelcomeView(TemplateView):
                 "form": form,
                 "role": "guardian",
                 "account": account,
-                "next_url": next_url,
                 "add_student": True,
             },
         )
 
-    def create_new_user(self, request, user, next_url):
+    def create_new_user(self, request, user):
         if request.POST.get("role") == "mentor":
             role = "mentor"
             account, created = Mentor.objects.get_or_create(user=user)
@@ -166,11 +148,6 @@ class WelcomeView(TemplateView):
             "last_name": user.last_name,
         }
 
-        if next_url:
-            next_url = f"?next={next_url}"
-        else:
-            next_url = None
-
         if role == "mentor":
             # check for next upcoming meeting
             next_meeting = (
@@ -186,9 +163,6 @@ class WelcomeView(TemplateView):
                 merge_global_data["next_intro_meeting_calendar_url"] = (
                     f"{settings.SITE_URL}{next_meeting.get_calendar_url()}"
                 )
-
-            if not next_url:
-                next_url = reverse("account_home")
 
             email(
                 subject="Welcome!",
@@ -211,9 +185,6 @@ class WelcomeView(TemplateView):
                     f"{settings.SITE_URL}{next_class.get_calendar_url()}"
                 )
 
-            if not next_url:
-                next_url = reverse("welcome")
-
             email(
                 subject="Welcome!",
                 template_name="welcome_guardian",
@@ -222,4 +193,4 @@ class WelcomeView(TemplateView):
                 preheader="Your adventure awaits!",
             )
 
-        return redirect(next_url)
+        return redirect(intent.next_url(request))

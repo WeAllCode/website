@@ -5,7 +5,6 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
@@ -20,6 +19,7 @@ from coderdojochi.models import Mentor
 from coderdojochi.models import MentorOrder
 from coderdojochi.models import Order
 from coderdojochi.models import Student
+from coderdojochi.onboarding import intent
 
 
 class SignupView(MetadataMixin, AllAuthSignupView):
@@ -55,13 +55,12 @@ class AccountHomeView(MetadataMixin, TemplateView):
     def dispatch(self, *args, **kwargs):
         if not self.request.user.role:
             if "next" in self.request.GET:
-                return redirect(
-                    f"{reverse('welcome')}?next={self.request.GET['next']}",
+                intent.intent_from_legacy_next(self.request)
+            else:
+                messages.warning(
+                    self.request,
+                    "Tell us a little about yourself before going on account.",
                 )
-            messages.warning(
-                self.request,
-                "Tell us a little about yourself before going on account.",
-            )
             return redirect("welcome")
 
         return super().dispatch(*args, **kwargs)

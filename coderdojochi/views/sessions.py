@@ -25,6 +25,7 @@ from coderdojochi.models import Order
 from coderdojochi.models import PartnerPasswordAccess
 from coderdojochi.models import Session
 from coderdojochi.models import Student
+from coderdojochi.onboarding import intent
 from coderdojochi.util import email
 
 from . import guardian
@@ -151,7 +152,11 @@ class SessionDetailView(View):
             return redirect(reverse("session-password", kwargs=kwargs))
 
         if request.user.is_authenticated:
-            if request.user.role == "mentor":
+            role = intent.user_role(request.user)
+            if role is None:
+                intent.set_intent(request, "session", pk, None)
+                return redirect("welcome")
+            if role == "mentor":
                 return mentor.SessionDetailView.as_view()(
                     request,
                     *args,
@@ -221,7 +226,18 @@ class SessionSignUpView(RoleRedirectMixin, RoleTemplateMixin, TemplateView):
         session_obj = get_object_or_404(Session, id=kwargs["pk"])
         kwargs["session_obj"] = session_obj
 
-        if request.user.role == "mentor":
+        if (
+            session_obj.password
+            and not SessionDetailView().validate_partner_session_access(
+                request,
+                session_obj.pk,
+            )
+        ):
+            return redirect("session-password", pk=session_obj.pk)
+
+        role = intent.user_role(request.user)
+
+        if role == "mentor":
             session_orders = MentorOrder.objects.filter(
                 session=session_obj,
                 is_active=True,
@@ -231,11 +247,12 @@ class SessionSignUpView(RoleRedirectMixin, RoleTemplateMixin, TemplateView):
                 mentor=kwargs["mentor"],
             ).exists()
 
-        elif request.user.role == "guardian":
+        elif role == "guardian":
             kwargs["guardian"] = get_object_or_404(Guardian, user=request.user)
             kwargs["student"] = get_object_or_404(
                 Student,
-                id=kwargs["student_id"],
+                id=kwargs.get("student_id"),
+                guardian=kwargs["guardian"],
             )
             kwargs["user_signed_up"] = kwargs["student"].is_registered_for_session(
                 session_obj
@@ -266,7 +283,7 @@ class SessionSignUpView(RoleRedirectMixin, RoleTemplateMixin, TemplateView):
             if kwargs["mentor"].awaiting_minor_waiver:
                 access_dict = {
                     "message": MINOR_WAIVER_MESSAGE,
-                    "redirect": request.META.get("HTTP_REFERER", "/dojo"),
+                    "redirect": kwargs["session_obj"].get_absolute_url(),
                 }
             elif kwargs["mentor"].needs_background_check:
                 access_dict = {
@@ -275,10 +292,20 @@ class SessionSignUpView(RoleRedirectMixin, RoleTemplateMixin, TemplateView):
                         f' href="{BG_CHECK_LINK}" target="_blank">fill out the'
                         " background search form</a>."
                     ),
-                    "redirect": request.META.get("HTTP_REFERER", "/dojo"),
+                    "redirect": kwargs["session_obj"].get_absolute_url(),
                 }
 
         if kwargs.get("student"):
+            closed = self.new_sign_up_closed(
+                kwargs["session_obj"],
+                kwargs["user_signed_up"],
+            )
+            if closed:
+                return {
+                    "message": closed,
+                    "redirect": kwargs["session_obj"].get_absolute_url(),
+                }
+
             limits = self.student_limitations(
                 kwargs["student"],
                 kwargs["session_obj"],
@@ -291,6 +318,31 @@ class SessionSignUpView(RoleRedirectMixin, RoleTemplateMixin, TemplateView):
                 }
 
         return access_dict
+
+    def new_sign_up_closed(self, session_obj, user_signed_up):
+        """Why a parent can't sign up here yet, or False. Cancelling stays open."""
+        if user_signed_up:
+            return False
+
+        if session_obj.external_enrollment_url:
+            return "Sign-ups for this class happen on the organizer's site."
+
+        # MAX_DAYS_FOR_PARENTS (30) days before the class start time
+        open_signup_time = (
+            arrow.get(session_obj.start_date)
+            .to(
+                settings.TIME_ZONE,
+            )
+            .shift(days=-settings.MAX_DAYS_FOR_PARENTS)
+        )
+
+        if open_signup_time > arrow.now():
+            return (
+                "Sign-ups for this class aren't open yet. They open"
+                f" {open_signup_time.humanize(arrow.now())}."
+            )
+
+        return False
 
     def student_limitations(self, student, session_obj, user_signed_up):
         if not student.is_within_gender_limitation(
