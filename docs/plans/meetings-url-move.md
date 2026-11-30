@@ -175,3 +175,5 @@ Verdict: serves the goal; line refs and claims checked against the code; `test-c
 
 ## Progress
 
+**2026-11-30, Ali's decisions:** run the plan in a fresh session; ship **301 now** (rollback caveat accepted, no 302 step). Push, merge and each release still need his OK through AskUserQuestion.
+
