@@ -45,45 +45,61 @@ urlpatterns += [
         "old/",
         include(
             [
-                # Meetings
+                # Meetings: legacy links, 301 to /meetings/ (#1668).
+                # No announce route: it sends email and nothing links to it.
                 path(
                     "meetings/",
                     include(
                         [
-                            # Meetings
-                            # /meetings/
-                            path("", MeetingsView.as_view(), name="meetings"),
-                            # Individual Meeting
-                            # /meeting/ID/
+                            # /old/meetings/
+                            path(
+                                "",
+                                RedirectView.as_view(
+                                    pattern_name="meetings",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meetings",
+                            ),
+                            # /old/meetings/ID/
                             path(
                                 "<int:pk>/",
-                                MeetingDetailView.as_view(),
-                                name="meeting-detail",
+                                RedirectView.as_view(
+                                    pattern_name="meeting-detail",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meeting-detail",
                             ),
+                            # /old/meetings/ID/attend/
                             path(
                                 "<int:pk>/attend/",
-                                StartView.as_view(kind="meeting", role="mentor"),
-                                name="meeting-attend-start",
+                                RedirectView.as_view(
+                                    pattern_name="meeting-attend-start",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meeting-attend-start",
                             ),
-                            # /meeting/ID/announce/
-                            path(
-                                "<int:pk>/announce/",
-                                meeting_announce,
-                                name="meeting-announce",
-                            ),
-                            # Meeting sign up
-                            # /meeting/ID/sign-up/
+                            # /old/meetings/ID/register/
                             path(
                                 "<int:pk>/register/",
-                                meeting_sign_up,
-                                name="meeting-register",
+                                RedirectView.as_view(
+                                    pattern_name="meeting-register",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meeting-register",
                             ),
-                            # Meeting Calendar
-                            # /meeting/ID/calendar/
+                            # /old/meetings/ID/calendar/
                             path(
                                 "<int:pk>/calendar/",
-                                MeetingCalendarView.as_view(),
-                                name="meeting-calendar",
+                                RedirectView.as_view(
+                                    pattern_name="meeting-calendar",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meeting-calendar",
                             ),
                         ],
                     ),
@@ -316,7 +332,53 @@ urlpatterns += [
 ]
 
 # Meetings
-urlpatterns += []
+urlpatterns += [
+    path(
+        "meetings/",
+        include(
+            [
+                # Meetings
+                # /meetings/
+                path("", MeetingsView.as_view(), name="meetings"),
+                # Individual Meeting
+                # /meetings/ID/
+                path(
+                    "<int:pk>/",
+                    MeetingDetailView.as_view(),
+                    name="meeting-detail",
+                ),
+                # Start endpoint: store an onboarding intent, never cached
+                # /meetings/ID/attend/
+                path(
+                    "<int:pk>/attend/",
+                    StartView.as_view(kind="meeting", role="mentor"),
+                    name="meeting-attend-start",
+                ),
+                # Announce
+                # /meetings/ID/announce/
+                path(
+                    "<int:pk>/announce/",
+                    meeting_announce,
+                    name="meeting-announce",
+                ),
+                # Register
+                # /meetings/ID/register/
+                path(
+                    "<int:pk>/register/",
+                    meeting_sign_up,
+                    name="meeting-register",
+                ),
+                # Calendar
+                # /meetings/ID/calendar/
+                path(
+                    "<int:pk>/calendar/",
+                    MeetingCalendarView.as_view(),
+                    name="meeting-calendar",
+                ),
+            ],
+        ),
+    ),
+]
 
 # Email unsubscribe
 urlpatterns += [

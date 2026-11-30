@@ -115,6 +115,7 @@ class RobotsTxtTest(TestCase):
         for path in (
             "/classes/*/enroll/",
             "/classes/*/volunteer/",
+            "/meetings/*/attend/",
             "/old/meetings/*/attend/",
             "/welcome/",
             "/account/",

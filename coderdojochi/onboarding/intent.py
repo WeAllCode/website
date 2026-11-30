@@ -48,6 +48,9 @@ LEGACY_URL_KINDS = {
     "session-sign-up": "session",
     "meeting-detail": "meeting",
     "meeting-register": "meeting",
+    # The old `/old/meetings/` URLs resolve to redirect routes with these names.
+    "legacy-meeting-detail": "meeting",
+    "legacy-meeting-register": "meeting",
 }
 
 
