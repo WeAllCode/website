@@ -1,0 +1,13 @@
+<nav class="dash-nav" aria-label="Admin">
+    <div class="wrap">
+        <a class="dash-nav-brand" href="{% url 'cdc-admin' %}">We All Code Admin</a>
+        <button type="button" class="dash-nav-toggle" popovertarget="dash-nav-menu" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <ul id="dash-nav-menu" class="dash-nav-menu" popover>
+            <li><a href="{% url 'admin:index' %}">Django Admin</a></li>
+        </ul>
+    </div>
+</nav>
