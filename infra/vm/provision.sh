@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VM provisioning for wac-web (Debian 12, IPv6-only e2-micro).
+# VM provisioning for wac-web (Debian 12 e2-micro; public over IPv6 only, internal IPv4 for IAP SSH).
 #
 # Terraform passes this file as the instance's `startup-script`, so it runs as root on every
 # boot and must stay idempotent. Its output goes to the serial console and the journal

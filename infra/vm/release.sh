@@ -158,4 +158,4 @@ if [ "$notified" = 1 ]; then
 else
 	echo "release.sh: the VM deploys it within ~15 minutes (wac-deploy@$target.timer)."
 fi
-echo "release.sh: watch with: journalctl -u wac-deploy@$target -f (serial console)"
+echo "release.sh: watch with: CLOUDSDK_ACTIVE_CONFIG_NAME=wac gcloud compute ssh wac-web --zone us-central1-a --tunnel-through-iap --command \"sudo journalctl -u wac-deploy@$target -f\""
