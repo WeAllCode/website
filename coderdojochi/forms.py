@@ -12,7 +12,6 @@ from django.forms import ValidationError
 from django.urls import reverse_lazy
 from django.utils import dateformat
 from django.utils import timezone
-from django.utils.html import format_html
 from django.utils.text import format_lazy
 from django_recaptcha.fields import ReCaptchaField
 from django_recaptcha.widgets import ReCaptchaV3
@@ -413,11 +412,7 @@ class StudentForm(CDCModelForm):
                 "rows": 5,
             },
         ),
-        label=format_html(
-            "{0} {1}",
-            "Medications",
-            "expand",
-        ),
+        label="Medications",
         required=False,
     )
 
@@ -428,11 +423,7 @@ class StudentForm(CDCModelForm):
                 "rows": 5,
             },
         ),
-        label=format_html(
-            "{0} {1}",
-            "Medical Conditions",
-            "expand",
-        ),
+        label="Medical Conditions",
         required=False,
     )
 

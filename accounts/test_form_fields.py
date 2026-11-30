@@ -29,7 +29,7 @@ class FormPartialTest(SimpleTestCase):
     def test_help_text_is_shown_and_becomes_a_plain_title(self):
         html = self.render(FieldForm())
         assert 'title="Your full name"' in html
-        assert "<div>Your <b>full</b> name</div>" in html
+        assert '<div class="mb-1"><small>Your <b>full</b> name</small></div>' in html
 
     def test_markup_has_no_bootstrap_classes(self):
         html = self.render(FieldForm({}))

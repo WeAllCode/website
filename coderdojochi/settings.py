@@ -311,8 +311,8 @@ DEFAULT_META_TITLE = env("DEFAULT_META_TITLE", default="")
 
 
 # django allauth
-LOGIN_REDIRECT_URL = "/account"
-LOGIN_URL = "/account/login"
+LOGIN_REDIRECT_URL = "/account/"
+LOGIN_URL = "/account/login/"
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_AUTHENTICATION_METHOD = "email"
 ACCOUNT_USERNAME_REQUIRED = False

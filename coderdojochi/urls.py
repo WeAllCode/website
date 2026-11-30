@@ -2,7 +2,6 @@ from django.conf import settings
 from django.conf.urls import include
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import HttpResponse
 from django.urls import path
 from django.views import defaults
 from django.views.generic import RedirectView
@@ -22,6 +21,7 @@ from .views import meeting_announce
 from .views import meeting_sign_up
 from .views.public import MentorDetailView
 from .views.public import MentorListView
+from .views.public.robots import robots_txt
 from .views.unsubscribe import UnsubscribeView
 
 admin.autodiscover()
@@ -329,13 +329,7 @@ urlpatterns += [
 
 # robots.txt
 urlpatterns += [
-    path(
-        "robots.txt",
-        lambda r: HttpResponse(
-            "User-agent: *\nDisallow:\nSitemap: " + settings.SITE_URL + "/sitemap.xml",
-            content_type="text/plain",
-        ),
-    ),
+    path("robots.txt", robots_txt, name="robots-txt"),
 ]
 
 # Anymail
