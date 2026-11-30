@@ -179,5 +179,5 @@ Run 2026-11-26 (CST) by the lead session, with Ali's OK at each gated step.
 - Proof 3: network `wac` has only `wac-https-cloudflare-ipv6` (tcp:443) and `wac-ssh-iap` (`35.235.240.0/20` tcp:22). The `default-*` rules are on the unused `default` network.
 - Proof 4: "No changes". `fmt -check` and `validate` pass.
 - Timers: `wac-deploy@prod`/`@staging` ran OK after boot (04:11 and 04:12 UTC). `wac-backup` and `wac-reminders` are scheduled.
-- Pending: 3.9, deleting the snapshot after a day of normal running, with Ali's OK.
+- 3.9: on 2026-11-29 22:24 CST, after 3 days of uptime, health checks passed: www returns 200, nightly dumps exist for 11-27, 11-28 and 11-29, `wac-backup` shows `Result=success`, all 4 `wac-*` timers are running, and there are 0 failed units. With Ali's OK, snapshot `wac-web-pre-iap-20261126` was deleted on 2026-11-30 09:54 CST, leaving 0 snapshots in the project. The cost is back to $0/month. Done.
 
