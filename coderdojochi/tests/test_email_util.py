@@ -307,7 +307,7 @@ class MeetingAnnounceTest(TestCase):
             seen.append(Meeting.objects.get(pk=self.meeting.pk).announced_date)
 
         with mock.patch("coderdojochi.views.meetings.email", side_effect=fake_email):
-            self.client.get(self.url)
+            self.client.post(self.url)
 
         assert len(seen) == 1
         assert seen[0] is not None
@@ -318,7 +318,7 @@ class MeetingAnnounceTest(TestCase):
             side_effect=ValueError("over limit"),
         )
         with refuse:
-            self.client.get(self.url)
+            self.client.post(self.url)
 
         self.meeting.refresh_from_db()
         assert self.meeting.announced_date is None
@@ -336,7 +336,7 @@ class MeetingAnnounceTest(TestCase):
             reason=EmailSuppression.BOUNCE,
         )
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
 
         self.meeting.refresh_from_db()
         assert self.meeting.announced_date is None

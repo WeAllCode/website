@@ -1,22 +1,9 @@
 /* Meetings, meeting detail and the mentors pages.
    `.meeting-main` keeps the negative side margin the `grid-margin-x` class put
-   on the meeting detail's main cell. `.link-button` is a button that reads as
-   a link (the staff "Announce" toggletip trigger). */
+   on the meeting detail's main cell. */
 
 @layer pages {
   .meeting-main {
     margin-inline: calc(-1 * var(--gutter));
-  }
-
-  .link-button {
-    font: inherit;
-    line-height: inherit;
-    color: var(--link);
-    cursor: pointer;
-
-    &:hover,
-    &:focus {
-      color: var(--link-hover);
-    }
   }
 }

@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ObjectDoesNotExist
+from django.core.exceptions import PermissionDenied
 from django.db.models import Case
 from django.db.models import Count
 from django.db.models import IntegerField
@@ -23,6 +24,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
 from coderdojochi.forms import DonationForm
 from coderdojochi.forms import StudentForm
@@ -646,14 +648,12 @@ def meeting_check_in(
     )
 
 
+# POST only: a GET (link prefetch, crawler, <img src>) must never send email.
 @never_cache
+@require_POST
 def session_announce_mentors(request, pk):
     if not request.user.is_staff:
-        messages.error(
-            request,
-            "You do not have permission to access this page.",
-        )
-        return redirect("home")
+        raise PermissionDenied
 
     session_obj = get_object_or_404(Session, pk=pk)
 
@@ -751,14 +751,12 @@ def session_announce_mentors(request, pk):
     return redirect("cdc-admin")
 
 
+# POST only: a GET (link prefetch, crawler, <img src>) must never send email.
 @never_cache
+@require_POST
 def session_announce_guardians(request, pk):
     if not request.user.is_staff:
-        messages.error(
-            request,
-            "You do not have permission to access this page.",
-        )
-        return redirect("home")
+        raise PermissionDenied
 
     session_obj = get_object_or_404(Session, pk=pk)
 

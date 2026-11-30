@@ -5,12 +5,14 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.html import strip_tags
+from django.views.decorators.http import require_POST
 from django.views.generic import DetailView
 from django.views.generic import ListView
 
@@ -239,13 +241,11 @@ def meeting_sign_up(request, pk, template_name="meeting_sign_up.html"):
     )
 
 
+# POST only: a GET (link prefetch, crawler, <img src>) must never send email.
+@require_POST
 def meeting_announce(request, pk):
     if not request.user.is_staff:
-        messages.error(
-            request,
-            "You do not have permission to access this page.",
-        )
-        return redirect("home")
+        raise PermissionDenied
 
     meeting_obj = get_object_or_404(Meeting, pk=pk)
 
