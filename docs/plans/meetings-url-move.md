@@ -177,3 +177,20 @@ Verdict: serves the goal; line refs and claims checked against the code; `test-c
 
 **2026-11-30, Ali's decisions:** run the plan in a fresh session; ship **301 now** (rollback caveat accepted, no 302 step). Push, merge and each release still need his OK through AskUserQuestion.
 
+**2026-11-30, CP1 done** (branch `claude/epic-hawking-3515f1`, off `main` at `552cf078` with the two plan commits cherry-picked from `claude/trusting-satoshi-8224d6`). T1-T5 written by five parallel sub-agents (T1, T4 default model; T2, T3 Sonnet; T5 Haiku); lead read every diff and the new test file before running anything. All match the plan; no deviations.
+
+- Proof modules: `test_meeting_urls`, `test_onboarding_intent`, `test_onboarding_followups.RobotsTxtTest`: 79 tests OK.
+- Mutations (each applied with one edit, test run, reversed with the exact reverse edit; tree diff re-checked afterwards, `meeting.py` unchanged):
+  - 1 `path("meetings2/", …)` → `test_new_paths` FAIL.
+  - 2a `legacy-meeting-calendar` `permanent=False` → `test_legacy_paths_redirect` FAIL (calendar subTest). 2b `query_string=False` → FAIL. 2c `pattern_name="meeting-detail"` → FAIL. 2d legacy detail `<str:pk>` → ERROR (`NoReverseMatch` on `abc`). A hook blocked the first 2a revert mid-batch, so 2b/2c were first run on a mixed tree; the tree was restored and 2b/2c re-run alone, results above are the clean runs.
+  - 3 added `legacy-meeting-announce` redirect → `test_legacy_announce_is_gone` FAIL.
+  - 4 `"/old" + reverse(…)` in `get_absolute_url` → `test_new_paths` and `test_meeting_pages_load` FAIL.
+  - 5 removed `legacy-meeting-detail` → `test_meeting_has_no_role` ERROR; removed `legacy-meeting-register` → `test_meeting_register_resolves_to_the_meeting` ERROR; removed `meeting-detail` → `test_new_meeting_path_has_no_role` ERROR.
+  - 6 removed `/meetings/*/attend/` from `DISALLOWED_PATHS` → `test_robots_txt` FAIL.
+  - 7 `scanner-must-pass-paths.txt`: read the two lines (`/meetings/ 200`, `/old/meetings/ 301`) and header note; `test-caddy-probes.sh` → `must-pass reached the app: 20/20`, PASS.
+- Whole build: full suite `Ran 373 tests … OK`; `ruff check .` all passed; `ruff format --check .` 163 files formatted; `pre-commit run --all-files` exit 0; `test-caddy-probes.sh` PASS 20/20.
+- `git grep -n "old/meetings"` (plus the untracked new test): `urls.py` (5, legacy block), `robots.py`, `test_onboarding_intent.py` (2 kept cases), `test_onboarding_followups.py`, `test_meeting_urls.py`, `scanner-must-pass-paths.txt` (2), and one extra: the T2 comment in `onboarding/intent.py` ("The old `/old/meetings/` URLs resolve to redirect routes…"), which the plan asked for. Accepted.
+- Manual run: `runserver` on :8765 with a scratch SQLite DB (`DJANGO_SETTINGS_MODULE` = scratch settings importing `test_settings`, anymail test backend, `RESEND_API_KEY=` empty), seeded with one public active meeting, a mentor registered for it, a class, and a Google `SocialApp` (without it `/account/login/` 500s with `SocialApp.DoesNotExist`, a scratch-DB artifact). Checked with curl, not a browser. Logged out: `/meetings/` 200 and links to `/meetings/1/`; `/meetings/1/` 200, "Log in or sign up to attend" → `/meetings/1/attend/`; `/meetings/1/attend/` 302 → `/account/signup/`; `/old/meetings/` 301 → `/meetings/`; `/old/meetings/1/` 301, followed lands on `/meetings/1/` 200; `/old/meetings/1/attend/?utm_source=x` 301 → `/meetings/1/attend/?utm_source=x`; `/old/meetings/1/announce/` 404; `.ics` `URL:http://127.0.0.1:8765/meetings/1/`; `/robots.txt` disallows both attend paths. Logged in as the mentor: `/account/` 200 with meeting link `/meetings/1/`. Normal use: `/` 200, `/programs/` 200, `/classes/1/` 200, `/account/login/` 200. No email sent; Attend and Announce not clicked.
+
+**Next:** push and open the PR (Ali's OK), staging release and checks (Ali's OK), merge and prod release (Ali's OK), then update the `scanner-must-pass-paths.txt` header note with the prod-checked statuses. Follow-up to file: make `meeting_announce` POST-only.
+

@@ -127,6 +127,12 @@ class LegacyNextTest(TestCase):
         assert found["pk"] == 1
         assert found["role"] is None
 
+    def test_new_meeting_path_has_no_role(self):
+        _, found = self.convert("/meetings/1/")
+        assert found["kind"] == "meeting"
+        assert found["pk"] == 1
+        assert found["role"] is None
+
     def test_sign_up_urls_resolve_to_the_class(self):
         for path in ["/classes/7/sign-up/", "/classes/7/sign-up/3/"]:
             with self.subTest(path=path):
@@ -136,6 +142,11 @@ class LegacyNextTest(TestCase):
 
     def test_meeting_register_resolves_to_the_meeting(self):
         _, found = self.convert("/old/meetings/9/register/")
+        assert found["kind"] == "meeting"
+        assert found["pk"] == 9
+
+    def test_new_meeting_register_resolves_to_the_meeting(self):
+        _, found = self.convert("/meetings/9/register/")
         assert found["kind"] == "meeting"
         assert found["pk"] == 9
 

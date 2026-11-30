@@ -5,6 +5,7 @@ from django.views.decorators.http import require_safe
 DISALLOWED_PATHS = (
     "/classes/*/enroll/",
     "/classes/*/volunteer/",
+    "/meetings/*/attend/",
     "/old/meetings/*/attend/",
     "/welcome/",
     "/account/",
