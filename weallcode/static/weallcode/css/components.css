@@ -283,6 +283,19 @@
     font-size: 80%;
   }
 
+  /* A button that reads as a link (the staff "Announce" toggletip triggers). */
+  .link-button {
+    font: inherit;
+    line-height: inherit;
+    color: var(--link);
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      color: var(--link-hover);
+    }
+  }
+
   .toggletip {
     max-inline-size: 20rem;
     padding: 1rem;

@@ -72,7 +72,10 @@
         <button type="button" class="link-button" popovertarget="announce-confirm">Announce</button>
         <div id="announce-confirm" popover class="toggletip">
           <p><strong>Announce Meeting?</strong></p>
-          <a class="cta cta-tertiary" href="{% url 'meeting-announce' object.id %}">Announce</a>
+          <form method="post" action="{% url 'meeting-announce' object.id %}">
+            {% csrf_token %}
+            <button type="submit" class="cta cta-tertiary">Announce</button>
+          </form>
         </div>
       </li>
       {% endif %}
