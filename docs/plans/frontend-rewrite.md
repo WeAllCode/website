@@ -1,6 +1,6 @@
 # Replace jQuery, Foundation, Bootstrap 3 and Font Awesome with plain modern HTML, CSS and JS
 
-Status: **plan only, approved goal and criteria by Ali 2026-11-25.** Nothing built. Written 2026-11-25 from `main` at `933ac62` (Checkpoint 9 of the dependency-upgrade plan, on prod).
+Status: **all 5 checkpoints released to prod (CP5 2026-11-30).** Remaining: Ali's manual checks (CP4 Announce, CP5 `/admin/`, and the end-to-end pass in "Manual"). Written 2026-11-25 from `main` at `933ac62`; approved goal and criteria by Ali 2026-11-25.
 
 **Ali's decisions (2026-11-25 interview). These override anything below that contradicts them:**
 
@@ -525,6 +525,8 @@ Fresh review sub-agent, 2026-11-25: 22 findings, 5 of them blockers. The lead sp
 **Evidence (CP5):** lead A/B, main `39378e2e` vs branch, `--interact --post-invalid --no-jquery`: **147 runs (49 pages × 3 viewports), 0 failing, max 0.076 %** (`/admin/` 0.056–0.076 %, icon glyph shapes; every other dashboard page 0.000 %). Bytes B < A on the 5 Bootstrap-base pages: `s-admin` 593,354 → 237,851, `s-checkin` 497,641 → 237,851, `s-checkin-mentors`/`s-donations`/`s-meeting-checkin` 287,346 → 27,556; equal on the other 132 (not touched by CP5), B > A on 0. Interact 9/9, `dash-nav` and `dash-rows` in new mode. 5A fixture (Bootstrap markup vs vocabulary, 5 widths + nav open): 0 px except the "×" above. `legacy-scan` **0** (target 0). `classcheck` 320 names, 0 collisions. `invoke vendor` 27 files, 0 written. Suite **297 OK**. ruff, pre-commit clean. Mutations: `class="navbar"` in `_nav.html` → `test_no_legacy_templates` fails; jQuery `<script>` in `_admin_base.html` → `RemovedLibrariesTest.test_admin_dashboard` fails; `form-control` in plain `_field.html` → 2 `accounts.test_form_fields` tests fail; all undone.
 
 - Follow-ups (not done, look unchanged): `meeting_check_in.html` and `session_check_in.html` put a `<form>` inside a `<tr>` (invalid; the browser hoists it). `responsive-table` stacking not applied (would change the look). The three Foundation-thumbnail copies (`.avatar`, `.instructor img`, `.photo-link`) still to consolidate.
+
+**Released:** PR https://github.com/WeAllCode/website/pull/1671, CI green. Staging `b511bb71`: `smoke.mjs --frontend --basic-auth-op "op://homelab/i5ingkh6eo5ttn2w4e2o4yb4ra/password" --baseline out/cp4fe-staging/report.json` 24/24 (public pages only: Ali chose not to recreate `upg-smoke`). Merged as `1a833a2e` (main hadn't moved); previous prod `39378e2e` (onboarding #1669). Prod release 18:25 UTC 2026-11-30; `smoke.mjs --frontend --baseline out/cp4fe-prod/report.json` 24/24 at 18:27 UTC. CP5 changes no public page, so the smoke can't tell versions apart; Ali's `/admin/` check confirms it. Rollback: `release.sh --target prod --force 39378e2e`.
 
 ## Sources
 
