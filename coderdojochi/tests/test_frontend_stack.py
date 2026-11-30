@@ -56,7 +56,12 @@ TEMPLATE_DIRS = [
 ]
 # HTML emails use inline styles and are out of scope.
 TEMPLATE_EXCLUDES = ["accounts/templates/account/email/"]
-PYTHON_GLOBS = ["coderdojochi/forms.py", "coderdojochi/templatetags/*.py"]
+PYTHON_GLOBS = [
+    "coderdojochi/forms.py",
+    "coderdojochi/templatetags/*.py",
+    "coderdojochi/onboarding/*.py",
+    "accounts/templatetags/*.py",
+]
 
 LEGACY_CSS = {
     "foundation": "weallcode/static/weallcode/css/foundation.min.css",
@@ -385,7 +390,7 @@ class RemovedLibrariesTest(TestCase):
         self.assert_not_removed(self.get_html(path), path, REMOVED_PUBLIC)
 
     def test_welcome_birthday_is_native_date_input(self):
-        # A mentor without a name gets the MentorForm, which has the birthday.
+        # A mentor without a birthday, phone or zip gets the volunteer step.
         user = get_user_model().objects.create_user(
             username="new-mentor",
             email="new-mentor@example.com",

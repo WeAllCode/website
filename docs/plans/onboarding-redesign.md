@@ -560,7 +560,24 @@ Decisions made while building (not in the plan before; lead accepted):
 - New copy (Ali may reword): guardian on meeting sign-up: "Meetings are for volunteers. Parents don't need to attend a meeting."; external class: "Sign-ups for this class happen on the organizer's site."; window closed: "Sign-ups for this class aren't open yet. They open <in N days>."; mismatch messages in `intent.MISMATCH_MESSAGE`.
 - `accounts/views.py` import lines changed (outside 52-66); merges cleanly with PR 1661.
 
-Next: Ali's OK to push and open the CP1 PR; then release per "How to run it" step 5. Checkpoint 2 after PR 1661 merges, branch `claude/onboarding-cp2`.
+**Released (2026-11-30, Ali's "release 1661 then 1669").** PR https://github.com/WeAllCode/website/pull/1669; `main` merged into the branch after #1661 (`42b556eb`, 300 tests OK, CI green: django-postgres, infra, pre-commit, tests). Staging (page loads only, curl with basic auth): `/`, `/programs/`, `/old/meetings/`, `/account/login/`, `/account/signup/` 200; signed-out `/welcome/?next=https://evil.example/`, `/account/?next=https://evil.example/`, `/welcome/?next=//evil.example/` → 302 to login with `next` encoded, no off-site hop; staging had no upcoming class to load. Squash-merged as `39378e2e` and released to prod by the lead session; previous prod `7b1d61c4` (rollback: `infra/vm/release.sh --target prod --force 7b1d61c4`). Prod: public pages 200, signed-out off-site `next` → login. Signed-in prod behaviour not checked (no logins or submits on prod). Staging basic-auth password was printed to a session log by a curl `redirect_url`; Ali to rotate it. Next time strip credentials from curl output.
+
+Checkpoint 2 started 2026-11-30 on `claude/onboarding-cp2` from `main` at `39378e2e`.
+
+### Checkpoint 2: done locally, 2026-11-30 (branch `claude/onboarding-cp2`)
+
+Not pushed, no PR, not released (waiting on Ali's OK).
+
+- Tasks: 2A first, then 2B, 2C, 2D in parallel (Sonnet sub-agents). Lead follow-ups: "Enroll now" is the primary button, "Volunteer at this class" secondary; `set_intent` with a role drops an earlier role-screen choice (latest button wins; new test `test_latest_button_beats_earlier_role_choice`); new read-only `intent.peek_intent` used by the `onboarding_intent` tag (no private import).
+- Tests: full suite 358 OK. `ruff check .`, `ruff format --check .`, `pre-commit run --all-files`: pass.
+- Mutations (lead-run, scripted, file restored byte-for-byte): all 37 killed. CP2: every `test_onboarding_flow` row, `test_onboarding_links::test_no_next_in_templates`, `test_onboarding_start::test_public_class_page_sets_no_cookie`, the CP2 form of `test_welcome_redirects::test_mentor_off_site_next_goes_home`, and the new role-click row. CP1: the 18 rows still in force, rerun green-to-red on the CP2 code.
+- CP1 tests at CP2: `test_cp1_roleless_mentor_intent_shows_welcome` replaced by `test_roleless_mentor_intent_gets_the_volunteer_step`; `test_named_new_mentor_no_loop` and the nameless-mentor `MentorForm` case retired (their Proof rows retired at CP2); the legacy class, legacy meeting and off-site Volunteer tests now post the new steps.
+- Manual walk-through (local `runserver` on a scratch SQLite DB, since Docker wasn't running; `EMAIL_BACKEND` checked as `anymail.backends.test.EmailBackend` with `RESEND_API_KEY` empty before any submit; captcha no-oped as in the tests), 1280 and 390 px: all 6 scenarios pass. Parent enroll: 3 screens after the class page. Meeting: no 500, `MeetingOrder` saved. Under-18 volunteer: note on the class page, sign-up flashes and stays. Existing guardian via "I already have an account": back on the class with their students, intent used once. Mentor `?next=https://evil.example/` → `/account/`. Add another student → student form → `welcome-done`. Switch link works both ways; role saved only on submit. Logged-out class page sets no cookie; start URL sets it with `X-Robots-Tag`. 390 px: no horizontal overflow.
+- Decisions made while building (lead accepted; copy open to Ali's rewording): signup/login intent line "You're signing up to enroll in …" / "…to volunteer at …" / "…to attend …"; step headings "About you and your first student", "A few details to volunteer"; switch link is a small secondary button (no link-style button in the CSS); `welcome-done` with no students shows "No students registered yet" and an add-student link.
+
+Follow-ups (not in this plan): `StudentForm` labels render "Medical Conditions expand" / "Medications expand" (`coderdojochi/forms.py:419,434`); Preferred Name help text crowds the Birthday label; `LOGIN_URL = "/account/login"` without a slash adds a 301 hop; an under-18 mentor still sees "Sign up now!" next to the note; plus the earlier ones (full-class "Enroll now", `robots.txt`).
+
+Next: Ali's OK to push and open the CP2 PR; then the release runbook.
 
 ## Sources
 

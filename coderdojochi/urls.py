@@ -8,6 +8,7 @@ from django.views import defaults
 from django.views.generic import RedirectView
 
 from . import old_views
+from .onboarding.start import StartView
 from .views import MeetingCalendarView
 from .views import MeetingDetailView
 from .views import MeetingsView
@@ -15,6 +16,7 @@ from .views import PasswordSessionView
 from .views import SessionCalendarView
 from .views import SessionDetailView
 from .views import SessionSignUpView
+from .views import WelcomeDoneView
 from .views import WelcomeView
 from .views import meeting_announce
 from .views import meeting_sign_up
@@ -57,6 +59,11 @@ urlpatterns += [
                                 "<int:pk>/",
                                 MeetingDetailView.as_view(),
                                 name="meeting-detail",
+                            ),
+                            path(
+                                "<int:pk>/attend/",
+                                StartView.as_view(kind="meeting", role="mentor"),
+                                name="meeting-attend-start",
                             ),
                             # /meeting/ID/announce/
                             path(
@@ -182,6 +189,26 @@ urlpatterns += [
                     SessionDetailView.as_view(),
                     name="session-detail",
                 ),
+                # Start endpoints: store an onboarding intent, never cached
+                path(
+                    "<int:pk>/enroll/",
+                    StartView.as_view(kind="session", role="guardian"),
+                    name="session-enroll-start",
+                ),
+                path(
+                    "<int:pk>/enroll/new-student/",
+                    StartView.as_view(
+                        kind="session",
+                        role="guardian",
+                        new_student=True,
+                    ),
+                    name="session-add-student-start",
+                ),
+                path(
+                    "<int:pk>/volunteer/",
+                    StartView.as_view(kind="session", role="mentor"),
+                    name="session-volunteer-start",
+                ),
                 # Password
                 # /classes/ID/password/
                 path(
@@ -280,6 +307,12 @@ urlpatterns += [
     # Welcome
     # /welcome/
     path("welcome/", WelcomeView.as_view(), name="welcome"),
+    path(
+        "welcome/add-student/",
+        StartView.as_view(kind="none", role="guardian", new_student=True),
+        name="add-student-start",
+    ),
+    path("welcome/done/", WelcomeDoneView.as_view(), name="welcome-done"),
 ]
 
 # Meetings

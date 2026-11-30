@@ -29,7 +29,10 @@
   {% if spots_remaining < 1 %}
   <p class="subtitle">There are currently no available spots for this class.</p>
   {% endif %}
-  <p><a href="{% url 'account_signup' %}?next={{ object.get_absolute_url }}&enroll=True" class="cta cta-large cta-secondary">Enroll now</a></p>
+  <p>
+    <a href="{% url 'session-enroll-start' object.pk %}" rel="nofollow" class="cta cta-large">Enroll now</a>
+    <a href="{% url 'session-volunteer-start' object.pk %}" rel="nofollow" class="cta cta-large cta-secondary">Volunteer at this class</a>
+  </p>
   {% endif %}
 
 </section>

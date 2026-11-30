@@ -1,0 +1,36 @@
+{% extends "coderdojochi/_base.html" %}
+
+{% load icons %}
+
+{% block title %}Who are you? | {{ block.super }}{% endblock %}
+
+{% block body_class %}page-welcome{% endblock %}
+
+{% block contained_content %}
+<section class="md-px-3 t-center">
+    <h1 class="title">Who are you?</h1>
+    {% if intent_line %}
+    <p>{{ intent_line.verb }} <strong>{{ intent_line.title }}</strong>{% if intent_line.when %}, {{ intent_line.when|date:"F j, Y" }}{% endif %}</p>
+    {% endif %}
+    <div class="cols mt-3 gutter-x gutter-y">
+        <form class="md-span-4 md-offset-2" method="post" action="{% url 'welcome' %}">
+            {% csrf_token %}
+            <input type="hidden" name="step" value="role">
+            <input type="hidden" name="role" value="guardian">
+            <p>
+                <button class="cta cta-block" type="submit">{% icon "graduation-cap" %} Parent/Guardian</button>
+            </p>
+            <p>Enroll students for classes</p>
+        </form>
+        <form class="md-span-4" method="post" action="{% url 'welcome' %}">
+            {% csrf_token %}
+            <input type="hidden" name="step" value="role">
+            <input type="hidden" name="role" value="mentor">
+            <p>
+                <button class="cta cta-block" type="submit">{% icon "handshake-angle" %} Volunteer</button>
+            </p>
+            <p>Looking to join our team!</p>
+        </form>
+    </div>
+</section>
+{% endblock %}

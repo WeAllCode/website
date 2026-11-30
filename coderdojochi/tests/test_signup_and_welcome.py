@@ -52,7 +52,7 @@ class WelcomeNextStepsTest(TestCase):
         self.client.force_login(user)
 
     def get(self):
-        return self.client.get(reverse("welcome")).content.decode()
+        return self.client.get(reverse("welcome-done")).content.decode()
 
     def test_buttons_after_a_student_is_registered(self):
         Student.objects.create(

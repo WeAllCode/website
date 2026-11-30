@@ -20,6 +20,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from coderdojochi.models import Guardian
 from coderdojochi.models import Meeting
+from coderdojochi.models import Mentor
 from coderdojochi.models import Session
 
 SESSION_KEY = "onboarding_intent"
@@ -76,6 +77,9 @@ def set_intent(
         existing = get_intent(request)
         if existing and existing["kind"] == kind and existing["pk"] == pk:
             role = existing["role"]
+    else:
+        # The latest button click wins over an earlier role-screen choice.
+        request.session.pop(ROLE_KEY, None)
 
     request.session[SESSION_KEY] = {
         "kind": kind,
@@ -96,6 +100,12 @@ def get_intent(request) -> dict | None:
     if intent is None:
         request.session.pop(SESSION_KEY, None)
     return intent
+
+
+def peek_intent(request) -> dict | None:
+    """Like get_intent, but never writes the session (safe for template tags)."""
+    raw = request.session.get(SESSION_KEY)
+    return None if raw is None else _validate(raw)
 
 
 def _validate(raw) -> dict | None:
@@ -215,6 +225,22 @@ def _is_mismatch(intent, saved: str | None) -> bool:
     )
 
 
+def pending_role(request) -> str | None:
+    """The role the user has, else the one chosen on the role step, else the intent's."""
+    saved = user_role(request.user)
+    if saved:
+        return saved
+    chosen = request.session.get(ROLE_KEY)
+    if chosen in ROLES:
+        return chosen
+    intent = get_intent(request)
+    return intent["role"] if intent else None
+
+
+def _mentor(user) -> Mentor | None:
+    return Mentor.objects.filter(user=user).first()
+
+
 def current_step(request) -> str | None:
     """Which /welcome/ screen applies (router steps 1-5), or None for no step."""
     user = request.user
@@ -223,23 +249,36 @@ def current_step(request) -> str | None:
 
     if intent and _is_mismatch(intent, saved):
         return None
-    if saved is None:
+
+    pending = pending_role(request)
+    if pending is None or not user.is_authenticated:
         return "role"
+    if pending == "guardian":
+        return _guardian_step(request, user, saved, intent)
+    return _mentor_step(user, saved)
 
-    if saved == "guardian":
-        guardian = _guardian(user)
-        if guardian is None or not guardian.phone or not guardian.zip:
-            return "guardian"
-        if not guardian.get_students().exists():
-            return "student"
-        if (
-            intent
-            and intent["new_student"]
-            and _last_student(request, guardian) is None
-        ):
-            return "student"
 
-    # CP1 has no mentor step.
+def _guardian_step(request, user, saved, intent) -> str | None:
+    guardian = _guardian(user)
+    has_students = guardian is not None and guardian.get_students().exists()
+    # A user with no saved role always gets their page, so the submit saves the role.
+    if saved is None or guardian is None or not guardian.phone or not guardian.zip:
+        return "guardian-about" if has_students else "guardian"
+    if not has_students:
+        return "student"
+    if intent and intent["new_student"] and _last_student(request, guardian) is None:
+        return "student"
+    return None
+
+
+def _mentor_step(user, saved) -> str | None:
+    mentor = _mentor(user)
+    if (
+        saved is None
+        or mentor is None
+        or not (mentor.birthday and mentor.phone and mentor.zip)
+    ):
+        return "mentor"
     return None
 
 
@@ -289,8 +328,7 @@ def next_url(request) -> str:
     elif intent and intent["kind"] == "meeting":
         destination = reverse("meeting-detail", kwargs={"pk": intent["pk"]})
     elif _last_student(request, guardian) is not None:
-        # A guardian just added a student. No welcome-done page in CP1.
-        destination = reverse("welcome")
+        destination = reverse("welcome-done")
     else:
         destination = reverse("account_home")
 

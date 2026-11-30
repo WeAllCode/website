@@ -1,76 +1,25 @@
 {% extends "coderdojochi/_base.html" %}
 
-{% load i18n icons %}
+{% load icons %}
 
-{% block title %}{{ class.title }} Sign Up | {{ block.super }}{% endblock %}
+{% block title %}Welcome | {{ block.super }}{% endblock %}
 
 {% block body_class %}page-welcome{% endblock %}
 
 {% block contained_content %}
 <section class="md-px-3 t-center">
-    {% if role %}
-        {% if role == 'guardian' %}
-            {% if not add_student %}
-            <h2 class="title text-primary">Tell us a little more about yourself...</h2>
-            <p>
-              Before you sign up your student(s), let's start with some contact information.<br>
-              <strong>We will never share this information with anyone.</strong>
-            </p>
-            {% else %}
-                {% if students %}
-                    <h4 class="title light">{{ students }} Student{{ students|pluralize }} Registered {% icon "check" %}</h4>
-                    <p class="welcome-next">
-                        <a class="cta" href="{% url 'weallcode-programs' %}">Find a class</a>
-                        <a class="cta cta-secondary" href="{% url 'account_home' %}">Done</a>
-                    </p>
-                    <h2 class="title text-primary">Register another student</h2>
-                {% else %}
-                    <h2 class="title text-primary">Register your first student now</h2>
-                {% endif %}
-            {% endif %}
-        {% endif %}
-        {% if role == 'mentor' %}
-        <h2 class="title text-primary">Tell us a little more...</h2>
-        <p>Before you sign up to mentor classes, come up with a short bio for yourself...</p>
-        {% endif %}
-
-        <hr>
-
-        {% if form %}
-        {% if add_student %}
-        <p>Please complete all fields below</p>
-        {% endif %}
-
-        <form action="{% if next_url %}?next={{ next_url }}{% if 'enroll' in request.GET %}&enroll=True{% endif %}{% endif %}" method="post">
-            {% csrf_token %}
-            <div class="cols mt-3 gutter-x gutter-y">
-                <div class="md-offset-3 md-span-6">{% include "account/_form.html" with form=form %}</div>
-            </div>
-            <button class="submit cta mt-3">{% if not add_student %}Continue{% else %}Register{% endif %} <span class="ml-h">{% icon "chevron-right" %}</span></button>
-        </form>
-        {% endif %}
+    {% if students %}
+    <h1 class="title">{{ students }} Student{{ students|pluralize }} Registered {% icon "check" %}</h1>
+    <p class="welcome-next">
+        <a class="cta" href="{% url 'weallcode-programs' %}">Find a class</a>
+        <a class="cta cta-secondary" href="{% url 'account_home' %}">Done</a>
+    </p>
     {% else %}
-        <h2 class="title text-primary">Thanks for registering!</h2>
-        <h3 class="title text-secondary">Who are you?</h3>
-        <hr>
-        <div class="cols mt-3 gutter-x gutter-y">
-            <form class="md-span-4 md-offset-2" method="post" action="">
-                {% csrf_token %}
-                <input type="hidden" name="role" value="parent">
-                <p>
-                  <button class="cta cta-block"><span class="mr-h">{% icon "graduation-cap" %}</span> Parent/Guardian</button><br>
-                  Enroll students for classes
-                </p>
-            </form>
-            <form class="md-span-4" method="post" action="{% if next_url %}?next={{ next_url }}{% if 'enroll' in request.GET %}&enroll=True{% endif %}{% endif %}">
-                {% csrf_token %}
-                <input type="hidden" name="role" value="mentor">
-                <p>
-                  <button class="cta cta-block"><span class="mr-h">{% icon "handshake-angle" %}</span> Volunteer</button><br>
-                  Looking to join our team!
-                </p>
-            </form>
-        </div>
+    <h1 class="title">No students registered yet</h1>
+    <p>
+        <a class="cta" href="{% url 'add-student-start' %}" rel="nofollow">Register a student</a>
+        <a class="cta cta-secondary" href="{% url 'account_home' %}">Done</a>
+    </p>
     {% endif %}
 </section>
 {% endblock %}

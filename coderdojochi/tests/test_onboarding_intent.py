@@ -285,7 +285,7 @@ class RouterTest(TestCase):
             intent.set_intent(request, kind, pk, role, new_student)
         return request, intent.next_url(request)
 
-    # Step 2 (CP1): no saved role goes to /welcome/ whatever the intent says.
+    # Step 2: no pending role goes to the role step.
 
     def test_roleless_user_goes_to_welcome_for_any_intent(self):
         user = CDCUserFactory(first_name="Nia")
@@ -300,13 +300,38 @@ class RouterTest(TestCase):
                 _, url = self.route(user, kind, pk, role)
                 assert url == self.welcome
 
-    def test_cp1_roleless_mentor_intent_shows_welcome(self):
+    def test_roleless_mentor_intent_gets_the_volunteer_step(self):
         user = CDCUserFactory(first_name="Nia")
         request, url = self.route(user, "meeting", self.meeting.pk, "mentor")
         assert url == self.welcome
+        assert intent.current_step(request) == "mentor"
         found = intent.get_intent(request)
         assert found["kind"] == "meeting"
         assert found["role"] == "mentor"
+
+    def test_roleless_enroll_intent_skips_the_role_step(self):
+        user = CDCUserFactory(first_name="Nia")
+        request, _ = self.route(user, "session", self.session.pk, "guardian")
+        assert intent.current_step(request) == "guardian"
+
+    def test_browsed_class_keeps_the_role_step(self):
+        user = CDCUserFactory(first_name="Nia")
+        request, _ = self.route(user, "session", self.session.pk, None)
+        assert intent.current_step(request) == "role"
+
+    def test_chosen_role_beats_the_intent_role(self):
+        user = CDCUserFactory(first_name="Nia")
+        request = make_request(user)
+        intent.set_intent(request, "session", self.session.pk, "guardian")
+        request.session[intent.ROLE_KEY] = "mentor"
+        assert intent.pending_role(request) == "mentor"
+        assert intent.current_step(request) == "mentor"
+
+    def test_saved_role_beats_the_chosen_role(self):
+        user, _ = make_mentor()
+        request = make_request(user)
+        request.session[intent.ROLE_KEY] = "guardian"
+        assert intent.pending_role(request) == "mentor"
 
     def test_roleless_user_without_intent_goes_to_welcome(self):
         _, url = self.route(CDCUserFactory(first_name="Nia"))
@@ -316,22 +341,51 @@ class RouterTest(TestCase):
         user = CDCUserFactory(role="teacher", first_name="Tom")
         request, url = self.route(user, "session", self.session.pk, "guardian")
         assert url == self.welcome
-        assert intent.current_step(request) == "role"
+        # The intent's role is the pending role; the saved "teacher" is no role.
+        assert intent.current_step(request) == "guardian"
+        assert intent.user_role(user) is None
 
     def test_anonymous_user_goes_to_welcome(self):
         _, url = self.route(AnonymousUser(), "session", self.session.pk, None)
         assert url == self.welcome
 
-    # Step 3 and 5: guardian pages.
+    # Steps 3, 4 and 5: guardian pages and the volunteer step.
 
-    def test_guardian_missing_phone_or_zip_goes_to_welcome(self):
+    def test_guardian_with_students_missing_phone_or_zip_gets_about_only(self):
         for phone, zip_code in [("", "60605"), ("312-555-0100", ""), ("", "")]:
             with self.subTest(phone=phone, zip=zip_code):
                 user, _ = make_guardian(phone=phone, zip_code=zip_code)
                 request, url = self.route(user, "session", self.session.pk, "guardian")
                 assert url == self.welcome
-                assert intent.current_step(request) == "guardian"
+                assert intent.current_step(request) == "guardian-about"
                 assert intent.get_intent(request) is not None
+
+    def test_guardian_without_students_or_contact_gets_the_full_page(self):
+        user, _ = make_guardian(phone="", zip_code="", students=0)
+        request, url = self.route(user, "session", self.session.pk, "guardian")
+        assert url == self.welcome
+        assert intent.current_step(request) == "guardian"
+
+    def test_guardian_without_a_row_gets_the_full_page(self):
+        user = CDCUserFactory(role="guardian", first_name="Pat")
+        request, _ = self.route(user, "session", self.session.pk, "guardian")
+        assert intent.current_step(request) == "guardian"
+
+    def test_mentor_missing_birthday_phone_or_zip_gets_the_volunteer_step(self):
+        for field in ("birthday", "phone", "zip"):
+            with self.subTest(missing=field):
+                user, mentor = make_mentor()
+                setattr(mentor, field, None if field != "zip" else "")
+                mentor.save()
+                request, url = self.route(user, "meeting", self.meeting.pk, "mentor")
+                assert url == self.welcome
+                assert intent.current_step(request) == "mentor"
+                assert intent.get_intent(request) is not None
+
+    def test_complete_mentor_has_no_step(self):
+        user, _ = make_mentor()
+        request = make_request(user)
+        assert intent.current_step(request) is None
 
     def test_guardian_without_students_goes_to_welcome(self):
         user, _ = make_guardian(students=0)
@@ -422,22 +476,22 @@ class RouterTest(TestCase):
         _, url = self.route(user, "meeting", self.meeting.pk, "mentor")
         assert url == self.meeting.get_absolute_url()
 
-    def test_cp1_router_has_no_mentor_step(self):
+    def test_mentor_with_no_zip_and_no_intent_gets_the_volunteer_step(self):
         user, _ = make_mentor(zip_code="")
         request, url = self.route(user)
-        assert url == self.home
-        assert intent.current_step(request) is None
+        assert url == self.welcome
+        assert intent.current_step(request) == "mentor"
 
     def test_no_intent_goes_home(self):
         for user in (make_guardian()[0], make_mentor()[0]):
             _, url = self.route(user)
             assert url == self.home
 
-    def test_guardian_just_added_student_without_intent_goes_to_welcome(self):
+    def test_guardian_just_added_student_without_intent_goes_to_welcome_done(self):
         user, guardian = make_guardian()
         request = make_request(user)
         intent.set_last_student(request, guardian.get_students().first().pk)
-        assert intent.next_url(request) == self.welcome
+        assert intent.next_url(request) == reverse("welcome-done")
         assert intent.LAST_STUDENT_KEY not in request.session
 
     def test_intent_cleared_after_destination(self):

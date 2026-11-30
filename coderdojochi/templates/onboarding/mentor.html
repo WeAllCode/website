@@ -1,0 +1,40 @@
+{% extends "coderdojochi/_base.html" %}
+
+{% load icons %}
+
+{% block title %}Volunteer details | {{ block.super }}{% endblock %}
+
+{% block body_class %}page-welcome{% endblock %}
+
+{% block contained_content %}
+<section class="md-px-3">
+    <h1 class="title t-center">A few details to volunteer</h1>
+    <p class="t-center">
+        Your birthday tells us whether you need a background check or the under-18 waiver.<br>
+        <strong>We will never share this information with anyone.</strong>
+    </p>
+
+    {% if intent_line %}
+    <p class="t-center">{{ intent_line.verb }} <strong>{{ intent_line.title }}</strong>{% if intent_line.when %}, {{ intent_line.when|date:"F j, Y" }}{% endif %}</p>
+    {% endif %}
+
+    <div class="cols mt-3 gutter-x gutter-y">
+        <div class="md-offset-3 md-span-6">
+            <form method="post" action="{% url 'welcome' %}">
+                {% csrf_token %}
+                <input type="hidden" name="step" value="mentor">
+                {% include "account/_form.html" with form=mentor_form %}
+                <button class="cta mt-3" type="submit">Continue {% icon "chevron-right" %}</button>
+            </form>
+            {% if switch %}
+            <form class="mt-3" method="post" action="{% url 'welcome' %}">
+                {% csrf_token %}
+                <input type="hidden" name="step" value="role">
+                <input type="hidden" name="role" value="{{ switch.role }}">
+                <button class="cta cta-secondary cta-small" type="submit">{{ switch.label }}</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
