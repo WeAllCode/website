@@ -89,9 +89,9 @@ class ProductionSecuritySettingsTest(SimpleTestCase):
         assert self.prod["SESSION_COOKIE_SECURE"] is True
         assert self.prod["CSRF_COOKIE_SECURE"] is True
 
-    def test_csrf_cookie_readable_by_js(self):
-        # Stays False (Django default) so page JS can read csrftoken.
-        assert self.prod["CSRF_COOKIE_HTTPONLY"] is False
+    def test_csrf_cookie_httponly(self):
+        # No page JS reads csrftoken since the front-end rewrite.
+        assert self.prod["CSRF_COOKIE_HTTPONLY"] is True
         assert self.prod["SESSION_COOKIE_HTTPONLY"] is True
 
     def test_hsts_one_day_no_subdomains_no_preload(self):
@@ -120,7 +120,7 @@ class SecurityHeadersTest(TestCase):
         assert response["Strict-Transport-Security"] == f"max-age={ONE_DAY}"
         cookie = response.cookies["csrftoken"]
         assert cookie["secure"] is True
-        assert not cookie["httponly"]
+        assert cookie["httponly"]
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
