@@ -1,6 +1,6 @@
 # Onboarding redesign for parents and volunteers: intent in the session, not in `?next=`
 
-Status: **Checkpoint 1 built locally** (see Progress); Checkpoint 2 waits for PR 1661. Written 2026-11-26 from `main` at `7e29406d` (PR 1660). Product decisions by Ali, 2026-11-26 (below).
+Status: **done.** Checkpoint 1 (PR 1669) and Checkpoint 2 (PR 1672) are on prod (see Progress). Written 2026-11-26 from `main` at `7e29406d` (PR 1660). Product decisions by Ali, 2026-11-26 (below).
 
 **Ali's decisions (2026-11-26). These override anything below that contradicts them:**
 
@@ -577,7 +577,9 @@ Not pushed, no PR, not released (waiting on Ali's OK).
 
 Follow-ups (not in this plan): `StudentForm` labels render "Medical Conditions expand" / "Medications expand" (`coderdojochi/forms.py:419,434`); Preferred Name help text crowds the Birthday label; `LOGIN_URL = "/account/login"` without a slash adds a 301 hop; an under-18 mentor still sees "Sign up now!" next to the note; plus the earlier ones (full-class "Enroll now", `robots.txt`).
 
-Next: Ali's OK to push and open the CP2 PR; then the release runbook.
+**Released (2026-11-30, Ali's OK at each step).** PR https://github.com/WeAllCode/website/pull/1672, CI green (django-postgres, infra, pre-commit, tests). Staging `9cfeb122` (`release.sh --target staging claude/onboarding-cp2`, deploy log `done`): page loads only. Class 1 shows "Enroll now" (primary) and "Volunteer at this class" (secondary), both `rel="nofollow"`, no `?next=`, no cookie; meeting 1 shows "Log in or sign up to attend"; start URLs → `/account/signup/` with a cookie; signup form posts to plain `/account/signup/`; off-site `next` → login. Squash-merged as `6d92d192`; previous prod `1a833a2e` (front-end CP5; rollback `infra/vm/release.sh --target prod --force 1a833a2e`). Prod live 19:32 UTC (`done: 6d92d192`). Prod checks (page loads only): `/`, `/programs/`, `/old/meetings/`, login, signup 200; class 470 shows both buttons with `rel="nofollow"` and no `?next=`, sets no cookie; `/classes/470/enroll/`, `/classes/470/volunteer/`, `/old/meetings/136/attend/` → `/account/signup/` with a cookie and `X-Robots-Tag`; off-site `next` → login. Signed-in flows not checked on prod (no submits). Sentry: Ali watches the We All Code project for an hour (the Sentry connector here reaches only another org).
+
+The plan is done. Follow-ups are listed above under Checkpoint 2.
 
 ## Sources
 
