@@ -1,6 +1,6 @@
 # Replace jQuery, Foundation, Bootstrap 3 and Font Awesome with plain modern HTML, CSS and JS
 
-Status: **done: all 5 checkpoints released to prod (CP5 2026-11-30), manual checks run by the lead (see "After CP5").** Open: the mobile `/admin/` nav on prod and a guardian-role pass (not reachable from the lead's browser). Written 2026-11-25 from `main` at `933ac62`; approved goal and criteria by Ali 2026-11-25.
+Status: **done: all 5 checkpoints released to prod (CP5 2026-11-30), manual checks run by the lead (see "After CP5").** Open: a guardian-role pass on prod (needs a guardian account; sign-up sends email). Written 2026-11-25 from `main` at `933ac62`; approved goal and criteria by Ali 2026-11-25.
 
 **Ali's decisions (2026-11-25 interview). These override anything below that contradicts them:**
 
@@ -545,6 +545,14 @@ Fresh review sub-agent, 2026-11-25: 22 findings, 5 of them blockers. The lead sp
 - **Bytes exception (lead decision):** `/old/meetings/<id>/` (mentor and staff) is +141 bytes (101,571 → 101,712): it now loads `meetings.css` and `framed.css` instead of one file. Every other page is equal or smaller.
 - Evidence: lead A/B, main `6d92d192` vs branch, `--interact --post-invalid --no-jquery`: 147 runs, every page 0.000 % except `not-found` (≤ 0.007 %, Django technical 404) and one `/403/` tablet run at 0.938 % that re-ran at 0.000 % (flake); the only failures are the 6 `/old/meetings/2/` bytes runs above. Interact 9/9. Suite 358 OK; ruff, pre-commit clean; `classcheck` 0 collisions.
 - Not done: `responsive-table` stacking (would change the look).
+
+**Released:** PR https://github.com/WeAllCode/website/pull/1675, CI green. Staging `0bc6d12c`: `smoke.mjs --frontend` 24/24. Merged as `17028f73` (on top of docs-only #1674); previous prod `6d92d192`. Prod release 20:54 UTC 2026-11-30; `/mentors/` served `pages/framed.css` from origin; `smoke.mjs --frontend --baseline out/cp5fe-prod/report.json` 24/24 at 20:57 UTC.
+
+**Last open items, done 2026-11-30 (branch `claude/csrf-httponly`):**
+
+- Mobile `/admin/` nav on prod: a 390 px popup window opened from Ali's staff tab (a real click, so Chrome allowed it). The menu button shows, the "Django Admin" link is hidden until it is clicked, then opens under the bar; a second click closes it.
+- `CSRF_COOKIE_HTTPONLY = True` (the follow-up from "Out of scope" and "Pitfalls"). No page JS reads `csrftoken`, and no template or script posts with `fetch`/XHR (`git grep`); every form uses `{% csrf_token %}`. `test_security_settings` now asserts `httponly` in the settings and on the real cookie; setting it back to `False` fails both.
+- Not possible: a guardian-role pass on prod. Ali's account is mentor/staff, and making a guardian account means signing up, which sends email. The local A/B covers every guardian page (`g-*`).
 
 
 ## Sources

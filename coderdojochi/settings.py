@@ -58,7 +58,9 @@ SECURE_CONTENT_TYPE_NOSNIFF = env.bool(
 X_FRAME_OPTIONS = "DENY"
 # https://docs.djangoproject.com/en/dev/ref/settings/#session-cookie-httponly
 SESSION_COOKIE_HTTPONLY = True
-# CSRF_COOKIE_HTTPONLY stays False (Django default) so page JS can read csrftoken.
+# https://docs.djangoproject.com/en/dev/ref/settings/#csrf-cookie-httponly
+# No page JS reads csrftoken (cdc.js and jQuery are gone; forms use {% csrf_token %}).
+CSRF_COOKIE_HTTPONLY = True
 
 if not DEBUG:
     # Secure cookies and HSTS whenever DEBUG is off, independent of
