@@ -1,0 +1,2 @@
+/* Framed photo; a link glows on hover. */
+@layer components{.framed{display:inline-block;max-inline-size:100%;margin-block-end:1rem;border:4px solid #fefefe;border-radius:3px;box-shadow:0 0 0 1px rgb(10 10 10/.2);line-height:0}a.framed{transition:box-shadow .2s ease-out;&:hover,&:focus{box-shadow:0 0 6px 1px rgb(66 108 255/.5)}}}

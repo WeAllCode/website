@@ -58,7 +58,7 @@
                             <td>-</td>
                             {% if active_session %}
                             <td class="t-end">
-                                <form method="post" action=".">
+                                <form method="post" action="." id="mentor-checkin-{{ order.id }}">
                                     {% csrf_token %}
                                     <input type="hidden" name="order_id" value="{{ order.id }}">
                                     {% if not order.check_in %}

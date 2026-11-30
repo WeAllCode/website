@@ -193,10 +193,13 @@
                         <tbody>
                             {% for order in active_orders %}
                             <tr{% if order.check_in %} class="is-success"{% endif %}>
-                                <form method="post" action=".">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="order_id" value="{{ order.id }}">
-                                    <td>{{ forloop.counter|stringformat:"02d" }}</td>
+                                    <td>
+                                        <form method="post" action="." id="checkin-{{ order.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="order_id" value="{{ order.id }}">
+                                        </form>
+                                        {{ forloop.counter|stringformat:"02d" }}
+                                    </td>
                                     <td>
                                       <strong>{{ order.student.display_first_name }}</strong> {{ order.student.last_name }}{% if order.student.preferred_name %} <small>({{ order.student.first_name }})</small>{% endif %}
                                     </td>
@@ -204,7 +207,7 @@
                                     <td class="student-gender">{{ order.student.get_clean_gender_short | upper }}</td>
                                     <td>
                                         {% if active_session %}
-                                            <input type="text" name="order_alternate_guardian" class="dash-input" value="{% if order.alternate_guardian %}{{ order.alternate_guardian }}{% else %}{{ order.guardian.full_name }}{% endif %}">
+                                            <input type="text" name="order_alternate_guardian" form="checkin-{{ order.id }}" class="dash-input" value="{% if order.alternate_guardian %}{{ order.alternate_guardian }}{% else %}{{ order.guardian.full_name }}{% endif %}">
                                         {% else %}
                                             {% if order.alternate_guardian %}
                                                 {{ order.alternate_guardian }}
@@ -219,9 +222,9 @@
                                     <td>
                                         {% if active_session %}
                                             {% if not order.check_in %}
-                                                <button class="t-small">Check In</button>
+                                                <button class="t-small" form="checkin-{{ order.id }}">Check In</button>
                                             {% else %}
-                                                <button class="t-small">Undo</button>
+                                                <button class="t-small" form="checkin-{{ order.id }}">Undo</button>
                                             {% endif %}
                                         {% else %}
                                             {{ order.check_in | date:"M j, g:i A" }}
@@ -229,7 +232,6 @@
                                     </td>
                                     <td class="t-end">{{ order.num_attended }}</td>
                                     <td class="t-end{% if order.num_missed >= 3 %} is-danger{% endif %}">{{ order.num_missed }}</td>
-                                </form>
                             </tr>
                             {% endfor %}
                         </tbody>
