@@ -27,11 +27,11 @@
   {% if object.external_enrollment_url %}
   <p><a href="{{ object.external_enrollment_url }}" class="cta cta-large cta-secondary">Enroll now</a></p>
   {% else %}
-  {% if spots_remaining < 1 %}
+  {% if not spots_remaining %}
   <p class="subtitle">There are currently no available spots for this class.</p>
   {% endif %}
   <p>
-    <a href="{% url 'session-enroll-start' object.pk %}" rel="nofollow" class="cta cta-large">Enroll now</a>
+    {% if spots_remaining %}<a href="{% url 'session-enroll-start' object.pk %}" rel="nofollow" class="cta cta-large">Enroll now</a>{% endif %}
     <a href="{% url 'session-volunteer-start' object.pk %}" rel="nofollow" class="cta cta-large cta-secondary">Volunteer at this class</a>
   </p>
   {% endif %}

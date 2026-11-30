@@ -12,6 +12,9 @@ class SessionDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
+        context["spots_remaining"] = (
+            self.object.capacity - self.object.get_active_student_count()
+        ) > 0
         context["active_mentors"] = Mentor.objects.filter(
             id__in=MentorOrder.objects.filter(
                 session=self.object,

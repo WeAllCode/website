@@ -4,5 +4,5 @@ Usage: {% include "account/_field.html" with field=form.name %}
 Checkbox labels are not escaped, as bootstrap3 did: StudentForm.consent's label holds a link.
 {% endcomment %}{% if field.is_hidden %}{{ field }}{% else %}<div>{% if field.widget_type == "checkbox" %}<div><label{% if field.id_for_label %} for="{{ field.id_for_label }}"{% endif %}{% if field.help_text %} title="{{ field.help_text|striptags }}"{% endif %}>{{ field|render_widget }} {{ field.label|safe }}</label></div>{% else %}{% if field.label %}<label{% if field.id_for_label %} for="{{ field.id_for_label }}"{% endif %}>{{ field.label }}</label>{% endif %}{{ field|render_widget }}{% endif %}
 {% for error in field.errors %}<div>{{ error }}</div>
-{% endfor %}{% if field.help_text %}<div>{{ field.help_text|safe }}</div>
+{% endfor %}{% if field.help_text %}<div class="mb-1"><small>{{ field.help_text|safe }}</small></div>
 {% endif %}</div>{% endif %}
