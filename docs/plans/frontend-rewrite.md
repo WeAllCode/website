@@ -1,6 +1,6 @@
 # Replace jQuery, Foundation, Bootstrap 3 and Font Awesome with plain modern HTML, CSS and JS
 
-Status: **all 5 checkpoints released to prod (CP5 2026-11-30).** Remaining: Ali's manual checks (CP4 Announce, CP5 `/admin/`, and the end-to-end pass in "Manual"). Written 2026-11-25 from `main` at `933ac62`; approved goal and criteria by Ali 2026-11-25.
+Status: **done: all 5 checkpoints released to prod (CP5 2026-11-30), manual checks run by the lead (see "After CP5").** Open: the mobile `/admin/` nav on prod and a guardian-role pass (not reachable from the lead's browser). Written 2026-11-25 from `main` at `933ac62`; approved goal and criteria by Ali 2026-11-25.
 
 **Ali's decisions (2026-11-25 interview). These override anything below that contradicts them:**
 
@@ -527,6 +527,25 @@ Fresh review sub-agent, 2026-11-25: 22 findings, 5 of them blockers. The lead sp
 - Follow-ups (not done, look unchanged): `meeting_check_in.html` and `session_check_in.html` put a `<form>` inside a `<tr>` (invalid; the browser hoists it). `responsive-table` stacking not applied (would change the look). The three Foundation-thumbnail copies (`.avatar`, `.instructor img`, `.photo-link`) still to consolidate.
 
 **Released:** PR https://github.com/WeAllCode/website/pull/1671, CI green. Staging `b511bb71`: `smoke.mjs --frontend --basic-auth-op "op://homelab/i5ingkh6eo5ttn2w4e2o4yb4ra/password" --baseline out/cp4fe-staging/report.json` 24/24 (public pages only: Ali chose not to recreate `upg-smoke`). Merged as `1a833a2e` (main hadn't moved); previous prod `39378e2e` (onboarding #1669). Prod release 18:25 UTC 2026-11-30; `smoke.mjs --frontend --baseline out/cp4fe-prod/report.json` 24/24 at 18:27 UTC. CP5 changes no public page, so the smoke can't tell versions apart; Ali's `/admin/` check confirms it. Rollback: `release.sh --target prod --force 39378e2e`.
+
+### After CP5: manual checks and follow-ups (2026-11-30, branch `claude/frontend-followups` from `origin/main` `6d92d192`)
+
+**Manual checks (Ali asked the lead to run them; Claude in Chrome with Ali's staff session on prod, read-only):**
+
+- `/admin/` serves CP5 (`dashboard.css`, `dashboard.js`, `window.jQuery` undefined). Show/Hide toggles both tables (357 and 87 hidden rows) and `aria-expanded`, twice. Looks as before.
+- CP4 Announce on unannounced meeting 136: the toggletip opens, the confirm link is visible and points at `…/announce/`, Escape closes it. A capture-phase click guard blocked any navigation to `/announce/`; the page never left `/old/meetings/136/`.
+- GET 200 with no Bootstrap/FA4/jQuery: class check-in, mentor check-in, meeting check-in, class stats, donations, `/account/`, `/programs/`, `/team/`, `/`. No console errors on the pages opened.
+- **Not covered:** the mobile `/admin/` nav (the Chrome window wouldn't resize, and `X-Frame-Options` blocks an iframe; the local `dash-nav` check passes on the same code), and a guardian's view (Ali's account is mentor/staff; no prod accounts were created). Logged-out pages are covered by the prod smoke.
+- The Announce toggletip overlays the sign-up button while open. That's normal popover behaviour (Bootstrap's popover overlaid too); not changed.
+
+**Follow-ups fixed:**
+
+- `<form>` inside `<tr>` (`session_check_in.html`, `meeting_check_in.html`): each form now sits in the row's first cell and the row's buttons/inputs name it with `form="…"`; the POST fields are unchanged. `session_check_in_mentors.html` was already valid (form inside a `<td>`) and only gained unique form ids. Test `coderdojochi.tests.test_check_in_forms` (mutation: a form back as a direct child of `<tr>` fails it).
+- The three Foundation-thumbnail copies (`.avatar`, `.instructor img`, `.photo-link`) are one `.framed` (+ `a.framed` hover glow) in `css/pages/framed.css`, linked only by the 6 templates that use it; `pages/account_home.css` and `pages/session_detail.css` deleted. Not in `components.css`: that loads on every public page (+~400 bytes each). `mentor_detail.html`'s `class="avatar"` had no rule on main, so it stays unframed.
+- **Bytes exception (lead decision):** `/old/meetings/<id>/` (mentor and staff) is +141 bytes (101,571 → 101,712): it now loads `meetings.css` and `framed.css` instead of one file. Every other page is equal or smaller.
+- Evidence: lead A/B, main `6d92d192` vs branch, `--interact --post-invalid --no-jquery`: 147 runs, every page 0.000 % except `not-found` (≤ 0.007 %, Django technical 404) and one `/403/` tablet run at 0.938 % that re-ran at 0.000 % (flake); the only failures are the 6 `/old/meetings/2/` bytes runs above. Interact 9/9. Suite 358 OK; ruff, pre-commit clean; `classcheck` 0 collisions.
+- Not done: `responsive-table` stacking (would change the look).
+
 
 ## Sources
 

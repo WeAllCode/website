@@ -15,7 +15,7 @@
 
 {% block body_class %}page-class-detail{% endblock %}
 
-{% block extra_style %}<link rel="stylesheet" href="{% static 'weallcode/css/pages/meetings.css' %}">{% endblock %}
+{% block extra_style %}<link rel="stylesheet" href="{% static 'weallcode/css/pages/framed.css' %}"><link rel="stylesheet" href="{% static 'weallcode/css/pages/meetings.css' %}">{% endblock %}
 
 {% block contained_content %}
 <h1 class="title">{{ object.meeting_type.title }} <small>{{ object.start_date|date }}</small></h1>
@@ -48,7 +48,7 @@
       {% for mentor in object.get_current_mentors %}
       {% if mentor.is_public == True %}
       <div class="span-4">
-        <a href="{% url 'mentor-detail' mentor.id %}" class="photo-link">
+        <a href="{% url 'mentor-detail' mentor.id %}" class="framed">
           <img src="{{ mentor.get_avatar.thumbnail.url }}" width="175" height="175">
           <span class="t-center">{{ mentor.full_name }}</span>
         </a>

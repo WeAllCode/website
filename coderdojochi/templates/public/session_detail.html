@@ -15,7 +15,8 @@
 
 {% block body_class %}page-class-detail{% endblock %}
 
-{% block extra_style %}<link rel="stylesheet" href="{% static 'weallcode/css/pages/session_detail.css' %}">{% endblock %}
+{% block extra_style %}<link rel="stylesheet" href="{% static 'weallcode/css/pages/framed.css' %}">{% endblock %}
+
 
 {% block contained_content %}
 
@@ -102,7 +103,7 @@
   <div class="cols instructor gutter-x gutter-y mt-2">
     <div class="span-4 md-span-3 image">
       <a href="{% url 'mentor-detail' object.instructor.id %}">
-        <img class="w-100" src="{{ object.instructor.get_avatar.thumbnail.url }}" alt="Photo of {{ object.instructor }}">
+        <img class="w-100 framed" src="{{ object.instructor.get_avatar.thumbnail.url }}" alt="Photo of {{ object.instructor }}">
       </a>
     </div>
     <div class="span-8 md-span-9 pt-1">

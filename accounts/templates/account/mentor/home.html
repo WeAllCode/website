@@ -1,9 +1,10 @@
 {% extends "account/_base.html" %}
 {% load humanize coderdojochi_extras %}
 
-{% block extra_style %}{% load static %}<link rel="stylesheet" href="{% static 'weallcode/css/pages/account_home.css' %}">{% endblock %}
 
 {% block body_class %}page-account{% endblock %}
+
+{% block extra_style %}{% load static %}<link rel="stylesheet" href="{% static 'weallcode/css/pages/framed.css' %}">{% endblock %}
 
 {% block contained_content %}
 
@@ -54,7 +55,7 @@
                 {% if mentor.avatar and not mentor.avatar_approved %}
                     <small class="text-tertiary">Pending Approval</small>
                 {% endif %}
-                <img class="avatar" src="{{ mentor.get_avatar.thumbnail.url }}" alt="">
+                <img class="framed" src="{{ mentor.get_avatar.thumbnail.url }}" alt="">
             </div>
             <div class="span-8 md-span-4">
                 <input value="Change Avatar" id="id_avatar" name="avatar" title="Change Avatar" type="file">

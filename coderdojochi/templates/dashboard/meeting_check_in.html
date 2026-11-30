@@ -47,20 +47,22 @@
                         <tbody>
                             {% for order in active_orders %}
                             <tr class="{% if order.check_in %}is-success{% endif %}">
-                                <form method="post" action=".">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="order_id" value="{{ order.id }}">
-                                    <td>{{ forloop.counter|stringformat:"02d" }}</td>
+                                    <td>
+                                        <form method="post" action="." id="meeting-checkin-{{ order.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="order_id" value="{{ order.id }}">
+                                        </form>
+                                        {{ forloop.counter|stringformat:"02d" }}
+                                    </td>
                                     <td><strong>{{ order.mentor.first_name }}</strong> {{ order.mentor.last_name }}</td>
                                     <td class="t-end">
                                         {% if not order.check_in %}
-                                            <button>Check In</button>
+                                            <button form="meeting-checkin-{{ order.id }}">Check In</button>
                                         {% else %}
-                                            <button>Undo</button>
+                                            <button form="meeting-checkin-{{ order.id }}">Undo</button>
                                         {% endif %}
                                     </td>
                                     <td class="t-end">{{ order.check_in|default:"" }}</td>
-                                </form>
                             </tr>
                             {% endfor %}
                         </tbody>
