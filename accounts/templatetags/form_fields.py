@@ -15,29 +15,13 @@ PLACEHOLDER_WIDGETS = (
     forms.URLInput,
     forms.PasswordInput,
 )
-# Widgets that never get the form-control class in bootstrap mode.
-NO_FORM_CONTROL = (
-    forms.CheckboxInput,
-    forms.RadioSelect,
-    forms.CheckboxSelectMultiple,
-    forms.FileInput,
-)
 
 
 @register.filter
-def render_widget(field, bootstrap=False):  # noqa: FBT002 (template filters take one positional arg)
-    """Render a bound field's widget with a label placeholder and a help-text title.
-
-    With bootstrap=True (dashboard pages that still load Bootstrap CSS) the
-    widget also gets the form-control class.
-    """
+def render_widget(field):
+    """Render a bound field's widget with a label placeholder and a help-text title."""
     widget = field.field.widget
     attrs = {}
-    if bootstrap and not isinstance(widget, NO_FORM_CONTROL):
-        classes = [
-            c for c in widget.attrs.get("class", "").split() if c != "form-control"
-        ]
-        attrs["class"] = " ".join(["form-control", *classes])
     if (
         field.label
         and isinstance(widget, PLACEHOLDER_WIDGETS)

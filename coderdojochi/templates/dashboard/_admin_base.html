@@ -9,14 +9,10 @@
         {% block extra_meta %}{% endblock %}
 
         <link rel="shortcut icon" href="{% static 'weallcode/images/favicon/favicon.ico' %}?v=12">
-        <link href="{% static 'vendor/fonts/open-sans/300.css' %}" rel="stylesheet">
-        <link href="{% static 'vendor/fonts/open-sans/400.css' %}" rel="stylesheet">
-        <link href="{% static 'vendor/fonts/open-sans/700.css' %}" rel="stylesheet">
-        <link href="{% static 'vendor/fonts/quicksand/300.css' %}" rel="stylesheet">
-        <link href="{% static 'vendor/fonts/quicksand/400.css' %}" rel="stylesheet">
-        <link href="{% static 'vendor/fonts/quicksand/700.css' %}" rel="stylesheet">
-        <link href="{% static 'vendor/fontawesome4/css/font-awesome.min.css' %}" rel="stylesheet">
-        <link href="{% static 'vendor/bootstrap3/css/bootstrap.min.css' %}" rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'weallcode/css/layers.css' %}">
+        <link rel="stylesheet" href="{% static 'weallcode/css/tokens.css' %}">
+        <link rel="stylesheet" href="{% static 'weallcode/css/reset.css' %}">
+        <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 
         {% block extra_style %}{% endblock %}
 
@@ -25,10 +21,10 @@
 
     <body class="{% block body_class %}{% endblock %}">
 
-        {% block topnav %}{% endblock %}
+        {% block topnav %}{% include "dashboard/_nav.html" %}{% endblock %}
 
         {% block body_base %}
-            {% include "_messages_bootstrap.html" %}
+            {% include "dashboard/_messages.html" %}
             {% block content %}{% endblock %}
         {% endblock %}
 
@@ -36,9 +32,7 @@
         {% endblock %}
 
         {% block script_base %}
-
-            <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
-            <script src="{% static 'vendor/bootstrap3/js/bootstrap.min.js' %}"></script>
+            <script type="module" src="{% static 'js/dashboard.js' %}" data-cfasync="false"></script>
 
             {% block extra_script %}{% endblock %}
         {% endblock %}
