@@ -129,7 +129,23 @@ class OnboardingRedirectTest(TestCase):
         assert stored["kind"] == "meeting"
         assert stored["pk"] == meeting.pk
 
-        response = self.client.post(reverse("welcome"), {"role": "Volunteer"})
+        response = self.client.post(
+            reverse("welcome"),
+            {"step": "role", "role": "mentor"},
+        )
+
+        assert response.status_code == 302
+        assert response["Location"] == reverse("welcome")
+
+        response = self.client.post(
+            reverse("welcome"),
+            {
+                "step": "mentor",
+                "birthday": "1990-01-01",
+                "phone": "312-555-0101",
+                "zip": "60605",
+            },
+        )
 
         assert response.status_code == 302
         assert response["Location"] == meeting.get_absolute_url()
