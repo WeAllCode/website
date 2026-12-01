@@ -405,4 +405,4 @@ The reviewer confirmed these are safe as planned:
   - Edge, same window: 403 2,546; 429 626; 404 331; 200 51,827 (49,825 of them at 03:00 UTC, the edge-cache load test). 429s were mostly Azure IPs (`20.213.163.192` 267, `172.196.51.6` 141) hammering `/` with a Chrome 131 UA, plus scanner `35.233.37.230` and `34.38.45.30`. For comparison, 2026-11-29 22:00 → 2026-11-30 22:00 UTC: `firewallCustom` blocks 3,867, `ratelimit` 701, `firewallManaged` 8.
   - AC2: no non-200 from UptimeRobot or SentryUptimeBot in the journal. 15 edge 521/522s: 12 at 04:00–05:00 UTC, the dual-stack VM recreate in #1662, and 3 singles (03:00, 13:00, 20:00).
   - `/join-us/` POSTs: 7 in the window (4×200, 3×403). The 403s are Django (CSRF or reCAPTCHA), not Cloudflare.
-  - Still open for Ali: confirm in the UptimeRobot dashboard that it only checks `/`.
+  - UptimeRobot (dashboard checked 2026-12-01 in Chrome, Ali's session): two weallcode.org monitors, both 5 min and 100% up. The HTTP monitor checks `http://weallcode.org` (one redirect to `https://weallcode.org/`, 200), and the other is a PING. So it only checks `/`. No changes made.
