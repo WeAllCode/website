@@ -70,8 +70,8 @@ if not DEBUG:
     # https://docs.djangoproject.com/en/dev/ref/settings/#csrf-cookie-secure
     CSRF_COOKIE_SECURE = True
     # https://docs.djangoproject.com/en/dev/ref/settings/#secure-hsts-seconds
-    # Start at 1 day; raise once proven.
-    SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=86400)
+    # 1 year (raised from 1 day on 2026-11-30, after a week on GCP with Heroku gone).
+    SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=31536000)
     # https://docs.djangoproject.com/en/dev/ref/settings/#secure-hsts-include-subdomains
     # Off: the apex is served by Django, and gcp.weallcode.org uses an Origin CA cert.
     SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
