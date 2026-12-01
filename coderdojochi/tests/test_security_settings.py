@@ -94,14 +94,14 @@ class ProductionSecuritySettingsTest(SimpleTestCase):
         assert self.prod["CSRF_COOKIE_HTTPONLY"] is True
         assert self.prod["SESSION_COOKIE_HTTPONLY"] is True
 
-    def test_hsts_one_day_no_subdomains_no_preload(self):
-        assert self.prod["SECURE_HSTS_SECONDS"] == ONE_DAY
+    def test_hsts_one_year_no_subdomains_no_preload(self):
+        assert self.prod["SECURE_HSTS_SECONDS"] == ONE_YEAR
         assert self.prod["SECURE_HSTS_INCLUDE_SUBDOMAINS"] is False
         assert self.prod["SECURE_HSTS_PRELOAD"] is False
 
     def test_hsts_overridable_from_env(self):
-        prod = load_settings(DJANGO_SECURE_HSTS_SECONDS=str(ONE_YEAR))
-        assert prod["SECURE_HSTS_SECONDS"] == ONE_YEAR
+        prod = load_settings(DJANGO_SECURE_HSTS_SECONDS=str(ONE_DAY))
+        assert prod["SECURE_HSTS_SECONDS"] == ONE_DAY
 
 
 class DebugSecuritySettingsTest(SimpleTestCase):
@@ -117,7 +117,7 @@ class SecurityHeadersTest(TestCase):
     def test_login_sets_secure_csrf_cookie_and_hsts(self):
         response = self.client.get("/dj-admin/login/", secure=True)
         assert response.status_code == HTTPStatus.OK
-        assert response["Strict-Transport-Security"] == f"max-age={ONE_DAY}"
+        assert response["Strict-Transport-Security"] == f"max-age={ONE_YEAR}"
         cookie = response.cookies["csrftoken"]
         assert cookie["secure"] is True
         assert cookie["httponly"]
