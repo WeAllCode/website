@@ -1,0 +1,977 @@
+/* Staff dashboard (dashboard/_admin_base.html). Linked after layers.css, tokens.css
+   and reset.css. It keeps Bootstrap 3.4.1's look with the same values (copied from
+   vendor/bootstrap3/css/bootstrap.min.css), so the five dashboard pages look the
+   same once Bootstrap, Font Awesome 4 and jQuery are gone. Plain px values, as
+   Bootstrap has them: its html font-size is 10px, so rem would not match.
+   Layer order comes from layers.css: base, layout, components, utilities. */
+
+@layer base {
+  html {
+    font-size: 10px;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  }
+
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.42857143;
+    color: #333;
+    background-color: #fff;
+  }
+
+  a {
+    color: #337ab7;
+    text-decoration: none;
+  }
+
+  a:hover,
+  a:focus {
+    color: #23527c;
+    text-decoration: underline;
+  }
+
+  a:active,
+  a:hover {
+    outline: 0;
+  }
+
+  a:focus {
+    outline: 5px auto -webkit-focus-ring-color;
+    outline-offset: -2px;
+  }
+
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  abbr[title] {
+    border-block-end: none;
+    text-decoration: underline dotted;
+    cursor: help;
+  }
+
+  b,
+  strong {
+    font-weight: 700;
+  }
+
+  small {
+    font-size: 85%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: inherit;
+    font-weight: 500;
+    line-height: 1.1;
+    color: inherit;
+    margin-block: 10px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin-block: 20px 10px;
+  }
+
+  h1 small,
+  h2 small,
+  h3 small,
+  h4 small,
+  h5 small,
+  h6 small {
+    font-weight: 400;
+    line-height: 1;
+    color: #777;
+  }
+
+  h1 small,
+  h2 small,
+  h3 small {
+    font-size: 65%;
+  }
+
+  h4 small,
+  h5 small,
+  h6 small {
+    font-size: 75%;
+  }
+
+  h1 {
+    font-size: 36px;
+  }
+
+  h2 {
+    font-size: 30px;
+  }
+
+  h3 {
+    font-size: 24px;
+  }
+
+  h4 {
+    font-size: 18px;
+  }
+
+  h5 {
+    font-size: 14px;
+  }
+
+  h6 {
+    font-size: 12px;
+  }
+
+  p {
+    margin: 0 0 10px;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 10px;
+    padding-inline-start: 40px;
+  }
+
+  ul ul,
+  ul ol,
+  ol ul,
+  ol ol {
+    margin-block-end: 0;
+  }
+
+  img {
+    border: 0;
+    vertical-align: middle;
+  }
+
+  hr {
+    box-sizing: content-box;
+    block-size: 0;
+    margin-block: 20px;
+    border: 0;
+    border-block-start: 1px solid #eee;
+  }
+
+  /* Tables: Bootstrap's .table, which every dashboard table has. */
+  table {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin-block-end: 20px;
+    border-collapse: collapse;
+    border-spacing: 0;
+    background-color: transparent;
+  }
+
+  caption {
+    padding-block: 8px;
+    color: #777;
+    text-align: start;
+  }
+
+  th {
+    text-align: start;
+  }
+
+  table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    padding: 8px;
+    line-height: 1.42857143;
+    vertical-align: top;
+    border-block-start: 1px solid #ddd;
+  }
+
+  table > thead > tr > th {
+    vertical-align: bottom;
+    border-block-end: 2px solid #ddd;
+  }
+
+  table > :is(caption, colgroup) + thead > tr:first-child > :is(th, td),
+  table > thead:first-child > tr:first-child > :is(th, td) {
+    border-block-start: 0;
+  }
+
+  table > tbody + tbody {
+    border-block-start: 2px solid #ddd;
+  }
+
+  /* Form controls: Bootstrap's normalize plus scaffolding. reset.css (Foundation's
+     look) is undone here, so a bare control gets the browser's own look as before. */
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    color: inherit;
+    font: inherit;
+    margin: 0;
+  }
+
+  button {
+    overflow: visible;
+    padding: revert;
+    border: revert;
+    border-radius: revert;
+    background: revert;
+  }
+
+  button,
+  select {
+    text-transform: none;
+  }
+
+  button,
+  input[type="button"],
+  input[type="reset"],
+  input[type="submit"] {
+    appearance: button;
+    cursor: pointer;
+  }
+
+  button[disabled],
+  input[disabled] {
+    cursor: default;
+  }
+
+  select {
+    inline-size: auto;
+    border-radius: revert;
+  }
+
+  textarea {
+    overflow: auto;
+    min-block-size: revert;
+    border-radius: revert;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    box-sizing: border-box;
+    margin: 4px 0 0;
+    padding: 0;
+    line-height: normal;
+  }
+
+  input[type="checkbox"]:focus,
+  input[type="radio"]:focus,
+  input[type="file"]:focus {
+    outline: 5px auto -webkit-focus-ring-color;
+    outline-offset: -2px;
+  }
+
+  input[type="file"] {
+    display: block;
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin-block-end: 20px;
+    padding: 0;
+    font-size: 21px;
+    line-height: inherit;
+    color: #333;
+    border: 0;
+    border-block-end: 1px solid #e5e5e5;
+  }
+
+  label {
+    display: inline-block;
+    max-inline-size: 100%;
+    margin-block-end: 5px;
+    font-weight: 700;
+  }
+}
+
+@layer layout {
+  /* Containers and the 12-column float grid (Bootstrap's .container, .container-fluid,
+     .row, .col-xs-N, .col-sm-N, .col-md-N), breakpoints 48em / 62em / 75em.
+     flow-root is Bootstrap's clearfix. */
+  .wrap,
+  .wrap-fluid {
+    display: flow-root;
+    margin-inline: auto;
+    padding-inline: 15px;
+  }
+
+  @media (min-width: 48em) {
+    .wrap {
+      inline-size: 750px;
+    }
+  }
+
+  @media (min-width: 62em) {
+    .wrap {
+      inline-size: 970px;
+    }
+  }
+
+  @media (min-width: 75em) {
+    .wrap {
+      inline-size: 1170px;
+    }
+  }
+
+  .cols {
+    display: flow-root;
+    margin-inline: -15px;
+  }
+
+  /* Table cells keep their own padding and display (Bootstrap's table td[class*="col-"]). */
+  [class*="span-"]:not(td, th, col) {
+    position: relative;
+    min-block-size: 1px;
+    padding-inline: 15px;
+  }
+
+  .span-12 {
+    float: left;
+    inline-size: 100%;
+  }
+
+  @media (min-width: 48em) {
+    .sm-span-1,
+    .sm-span-2,
+    .sm-span-3,
+    .sm-span-4,
+    .sm-span-6,
+    .sm-span-8,
+    .sm-span-12 {
+      float: left;
+    }
+
+    .sm-span-1 {
+      inline-size: 8.33333333%;
+    }
+
+    .sm-span-2 {
+      inline-size: 16.66666667%;
+    }
+
+    .sm-span-3 {
+      inline-size: 25%;
+    }
+
+    .sm-span-4 {
+      inline-size: 33.33333333%;
+    }
+
+    .sm-span-6 {
+      inline-size: 50%;
+    }
+
+    .sm-span-8 {
+      inline-size: 66.66666667%;
+    }
+
+    .sm-span-12 {
+      inline-size: 100%;
+    }
+  }
+
+  @media (min-width: 62em) {
+    .md-span-4,
+    .md-span-12 {
+      float: left;
+    }
+
+    .md-span-4 {
+      inline-size: 33.33333333%;
+    }
+
+    .md-span-12 {
+      inline-size: 100%;
+    }
+  }
+
+  table :is(td, th)[class*="span-"] {
+    position: static;
+    display: table-cell;
+    float: none;
+  }
+
+  table col[class*="span-"] {
+    position: static;
+    display: table-column;
+    float: none;
+  }
+}
+
+@layer components {
+  /* Navbar: navbar-default navbar-static-top. One list (#dash-nav-menu) is a native
+     popover below 48em and an inline list from 48em up. Open at narrow widths it
+     looks like Bootstrap's expanded collapse: in the nav, under the bar, pushing the
+     page down (the :has() rule adds the popover's height to the nav's margin). */
+  .dash-nav {
+    anchor-name: --dash-nav;
+    position: relative;
+    z-index: 1000;
+    min-block-size: 50px;
+    margin-block-end: 20px;
+    border: 0 solid #e7e7e7;
+    border-block-end-width: 1px;
+    background-color: #f8f8f8;
+  }
+
+  .dash-nav-brand {
+    float: left;
+    block-size: 50px;
+    margin-inline-start: -15px;
+    padding: 15px;
+    font-size: 18px;
+    line-height: 20px;
+    color: #777;
+  }
+
+  .dash-nav-brand:hover,
+  .dash-nav-brand:focus {
+    color: #5e5e5e;
+    text-decoration: none;
+  }
+
+  .dash-nav-toggle {
+    appearance: none;
+    position: relative;
+    float: right;
+    margin-block: 8px;
+    padding: 9px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .dash-nav-toggle:hover,
+  .dash-nav-toggle:focus {
+    background-color: #ddd;
+  }
+
+  .dash-nav-toggle:focus {
+    outline: 0;
+  }
+
+  .dash-nav-toggle:focus-visible {
+    outline: 2px solid #337ab7;
+    outline-offset: 2px;
+  }
+
+  .dash-nav-toggle > span {
+    display: block;
+    inline-size: 22px;
+    block-size: 2px;
+    border-radius: 1px;
+    background-color: #888;
+  }
+
+  .dash-nav-toggle > span + span {
+    margin-block-start: 4px;
+  }
+
+  .dash-nav-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dash-nav-menu a {
+    position: relative;
+    display: block;
+    padding: 10px 15px;
+    line-height: 20px;
+    color: #777;
+  }
+
+  .dash-nav-menu a:hover,
+  .dash-nav-menu a:focus {
+    color: #333;
+    text-decoration: none;
+  }
+
+  @media (width < 48em) {
+    .dash-nav-menu[popover] {
+      position: absolute;
+      inset: auto;
+      inset-inline: 0;
+      inset-block-start: 51px;
+      inset-block-start: anchor(--dash-nav bottom);
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      padding: 7.5px 0;
+      border: 0;
+      border-block-end: 1px solid #e7e7e7;
+      overflow: visible;
+      color: inherit;
+      background-color: #f8f8f8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .dash-nav-menu li {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Menu height: 2 x 7.5px padding + 40px link + 1px border = 56px, plus the 20px margin. */
+    .dash-nav:has(.dash-nav-menu:popover-open) {
+      margin-block-end: 76px;
+    }
+  }
+
+  @media (width >= 48em) {
+    .dash-nav-toggle {
+      display: none;
+    }
+
+    /* Undo the UA popover styles so the list shows in flow (navbar guide). */
+    .dash-nav-menu[popover] {
+      position: static;
+      inset: auto;
+      display: block;
+      float: right;
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      margin-inline-end: -15px;
+      padding: 0;
+      border: 0;
+      overflow: visible;
+      color: inherit;
+      background: transparent;
+    }
+
+    .dash-nav-menu li {
+      float: left;
+    }
+
+    .dash-nav-menu a {
+      padding-block: 15px;
+    }
+  }
+
+  /* Panel: panel panel-default, with panel-heading and panel-body. */
+  .dash-panel {
+    margin-block-end: 20px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: #fff;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  }
+
+  .dash-panel-heading {
+    padding: 10px 15px;
+    border-block-end: 1px solid #ddd;
+    border-start-start-radius: 3px;
+    border-start-end-radius: 3px;
+    color: #333;
+    background-color: #f5f5f5;
+  }
+
+  .dash-panel-body {
+    display: flow-root;
+    padding: 15px;
+  }
+
+  /* Table variants: table-striped, table-condensed and Bootstrap's contextual row
+     colours (tr, td or th with .is-*). */
+  table.striped > tbody > tr:nth-of-type(odd) {
+    background-color: #f9f9f9;
+  }
+
+  table.dense > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    padding: 5px;
+  }
+
+  table > :is(thead, tbody, tfoot) > tr.is-success > :is(td, th),
+  table > :is(thead, tbody, tfoot) > tr > :is(td, th).is-success {
+    background-color: #dff0d8;
+  }
+
+  table > :is(thead, tbody, tfoot) > tr.is-info > :is(td, th),
+  table > :is(thead, tbody, tfoot) > tr > :is(td, th).is-info {
+    background-color: #d9edf7;
+  }
+
+  table > :is(thead, tbody, tfoot) > tr.is-warning > :is(td, th),
+  table > :is(thead, tbody, tfoot) > tr > :is(td, th).is-warning {
+    background-color: #fcf8e3;
+  }
+
+  table > :is(thead, tbody, tfoot) > tr.is-danger > :is(td, th),
+  table > :is(thead, tbody, tfoot) > tr > :is(td, th).is-danger {
+    background-color: #f2dede;
+  }
+
+  col.is-success {
+    background-color: #dff0d8;
+  }
+
+  col.is-info {
+    background-color: #d9edf7;
+  }
+
+  col.is-warning {
+    background-color: #fcf8e3;
+  }
+
+  col.is-danger {
+    background-color: #f2dede;
+  }
+
+  /* SVG icons ({% icon %}); same base as weallcode components.css .icon. */
+  .icon {
+    display: inline-block;
+    flex: none;
+    block-size: 1em;
+    inline-size: auto;
+    overflow: visible;
+    vertical-align: -0.125em;
+    fill: currentColor;
+  }
+
+  /* An icon that replaced a Bootstrap glyphicon (in a link) or an FA4 glyph (in a span
+     with a title): both were 14px square inline boxes. The SVG fills that box and
+     centres its shape in it, so columns keep their widths. The offsets put it where
+     the glyph sat. */
+  table :is(a, span[title]) > .icon {
+    position: relative;
+    inline-size: 1em;
+    vertical-align: baseline;
+  }
+
+  table a > .icon {
+    inset-block-start: 1px;
+  }
+
+  table span[title] > .icon {
+    inset-block-start: 2px;
+  }
+
+  /* Show/Hide: a hidden second tbody that continues the stripes of the one above it
+     (an odd number of visible rows) and has no tbody + tbody border, as one tbody. */
+  table.striped > tbody.stripe-shift > tr:nth-of-type(odd) {
+    background-color: transparent;
+  }
+
+  table.striped > tbody.stripe-shift > tr:nth-of-type(even) {
+    background-color: #f9f9f9;
+  }
+
+  table > tbody.stripe-shift {
+    border-block-start: 0;
+  }
+
+  /* Badge. */
+  .count {
+    display: inline-block;
+    min-inline-size: 10px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    background-color: #777;
+    border-radius: 10px;
+  }
+
+  .count:empty {
+    display: none;
+  }
+
+  /* Progress: a native <progress> looks like .progress + .progress-bar-info (is-success
+     for -success). The wrapper clips it and carries the % label, which sits over the
+     filled part, centred in it like the old bar's text:
+     <div class="dash-progress"><progress value="60" max="100" aria-label="…"></progress>
+     <span aria-hidden="true" style="inline-size: 60%">60%</span></div> */
+  .dash-progress {
+    position: relative;
+    block-size: 20px;
+    margin-block-end: 20px;
+    overflow: hidden;
+    border-radius: 4px;
+    background-color: #f5f5f5;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  .dash-progress > span {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 20px;
+    color: #fff;
+    text-align: center;
+  }
+
+  .dash-progress progress {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    background: transparent;
+    color: #5bc0de;
+  }
+
+  .dash-progress progress::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  .dash-progress progress::-webkit-progress-value {
+    background-color: #5bc0de;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  }
+
+  .dash-progress progress::-moz-progress-bar {
+    background-color: #5bc0de;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  }
+
+  .dash-progress progress.is-success::-webkit-progress-value {
+    background-color: #5cb85c;
+  }
+
+  .dash-progress progress.is-success::-moz-progress-bar {
+    background-color: #5cb85c;
+  }
+
+  /* Messages: alert alert-<message.tags>. Django's "error" tag has no colours, as
+     before (Bootstrap 3 has alert-danger, not alert-error). */
+  .notice {
+    margin-block-end: 20px;
+    padding: 15px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+  }
+
+  .notice-success {
+    color: #3c763d;
+    background-color: #dff0d8;
+    border-color: #d6e9c6;
+  }
+
+  .notice-info {
+    color: #31708f;
+    background-color: #d9edf7;
+    border-color: #bce8f1;
+  }
+
+  .notice-warning {
+    color: #8a6d3b;
+    background-color: #fcf8e3;
+    border-color: #faebcc;
+  }
+
+  .notice-danger {
+    color: #a94442;
+    background-color: #f2dede;
+    border-color: #ebccd1;
+  }
+
+  /* Text field: Bootstrap's .form-control. .dash-input is for a control written by
+     hand; inside .dash-form every text-like control gets it. */
+  :where(
+      .dash-input,
+      .dash-form
+        > div
+        > :is(
+          input:not([type="file"], [type="checkbox"], [type="radio"], [type="hidden"]),
+          select,
+          textarea
+        )
+    ) {
+    display: block;
+    inline-size: 100%;
+    block-size: 34px;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.42857143;
+    color: #555;
+    background-color: #fff;
+    background-image: none;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    transition:
+      border-color ease-in-out 0.15s,
+      box-shadow ease-in-out 0.15s;
+  }
+
+  :where(.dash-input, .dash-form > div > :is(input, select, textarea)):focus {
+    border-color: #66afe9;
+    outline: 0;
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.075),
+      0 0 8px rgba(102, 175, 233, 0.6);
+  }
+
+  :where(.dash-input, .dash-form > div > :is(input, select, textarea))::placeholder {
+    color: #999;
+    opacity: 1;
+  }
+
+  :where(.dash-input, .dash-form > div > :is(input, select, textarea)):is(:disabled, [readonly]) {
+    background-color: #eee;
+    opacity: 1;
+  }
+
+  :where(.dash-input, .dash-form > div > :is(input, select, textarea)):disabled {
+    cursor: not-allowed;
+  }
+
+  textarea.dash-input,
+  .dash-form > div > textarea {
+    block-size: auto;
+  }
+
+  /* The plain account/_form.html markup (no classes) looks like bootstrap mode:
+     each field's div is .form-group, a label is .control-label, a div holding only
+     text is .help-block (field errors and help text), and a div around a checkbox
+     label is .checkbox. Put .is-bound on the form when it is bound: valid fields
+     then get has-success, as bootstrap3 gave them. Errors are found through
+     aria-invalid, which Django puts on the widget of a field with errors. */
+  .dash-form > div {
+    margin-block-end: 15px;
+  }
+
+  .dash-form > div > div:not(:has(label)) {
+    display: block;
+    margin-block: 5px 10px;
+    color: #737373;
+  }
+
+  .dash-form > div > div:has(> label > input[type="checkbox"]) {
+    position: relative;
+    display: block;
+    margin-block: 10px;
+  }
+
+  .dash-form > div > div:has(> label > input[type="checkbox"]) > label {
+    min-block-size: 20px;
+    margin-block-end: 0;
+    padding-inline-start: 20px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .dash-form > div > div > label > input[type="checkbox"] {
+    position: absolute;
+    margin-inline-start: -20px;
+  }
+
+  .dash-form.is-bound > div:not(:has([aria-invalid="true"])) :is(label, div:not(:has(label))) {
+    color: #3c763d;
+  }
+
+  .dash-form.is-bound > div:not(:has([aria-invalid="true"])) > :is(input, select, textarea) {
+    border-color: #3c763d;
+  }
+
+  .dash-form.is-bound > div:not(:has([aria-invalid="true"])) > :is(input, select, textarea):focus {
+    border-color: #2b542c;
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.075),
+      0 0 6px #67b168;
+  }
+
+  .dash-form > div:has([aria-invalid="true"]) :is(label, div:not(:has(label))) {
+    color: #a94442;
+  }
+
+  .dash-form > div:has([aria-invalid="true"]) > :is(input, select, textarea) {
+    border-color: #a94442;
+  }
+
+  .dash-form > div:has([aria-invalid="true"]) > :is(input, select, textarea):focus {
+    border-color: #843534;
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.075),
+      0 0 6px #ce8483;
+  }
+
+  /* Non-field errors: bootstrap mode's alert alert-danger (without its close button). */
+  .dash-form > div:not(:has(:is(label, input, select, textarea))) {
+    margin-block-end: 20px;
+    padding: 15px 35px 15px 15px;
+    border: 1px solid #ebccd1;
+    border-radius: 4px;
+    color: #a94442;
+    background-color: #f2dede;
+  }
+}
+
+@layer utilities {
+  .t-end {
+    text-align: right;
+  }
+
+  .t-center {
+    text-align: center;
+  }
+
+  .t-muted {
+    color: #777;
+  }
+
+  .t-small {
+    font-size: 85%;
+  }
+
+  .v-middle {
+    vertical-align: middle;
+  }
+
+  table.v-middle > tbody > tr > td {
+    vertical-align: middle;
+  }
+
+  .float-end {
+    float: right !important;
+  }
+
+  /* Bootstrap's .h2 on a div (the "Create New ..." links): heading look, any element. */
+  .as-h2 {
+    margin-block: 20px 10px;
+    font-family: inherit;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: inherit;
+  }
+
+  /* hidden-xs: shown from 48em up. hidden-xs hidden-sm: shown from 62em up. */
+  @media (width < 48em) {
+    .sm-up {
+      display: none !important;
+    }
+  }
+
+  @media (width < 62em) {
+    .md-up {
+      display: none !important;
+    }
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+}

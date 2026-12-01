@@ -1,0 +1,9 @@
+/* Meetings, meeting detail and the mentors pages.
+   `.meeting-main` keeps the negative side margin the `grid-margin-x` class put
+   on the meeting detail's main cell. */
+
+@layer pages {
+  .meeting-main {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+}

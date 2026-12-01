@@ -2,12 +2,12 @@ from django.conf import settings
 from django.conf.urls import include
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import HttpResponse
 from django.urls import path
 from django.views import defaults
 from django.views.generic import RedirectView
 
 from . import old_views
+from .onboarding.start import StartView
 from .views import MeetingCalendarView
 from .views import MeetingDetailView
 from .views import MeetingsView
@@ -15,11 +15,13 @@ from .views import PasswordSessionView
 from .views import SessionCalendarView
 from .views import SessionDetailView
 from .views import SessionSignUpView
+from .views import WelcomeDoneView
 from .views import WelcomeView
 from .views import meeting_announce
 from .views import meeting_sign_up
 from .views.public import MentorDetailView
 from .views.public import MentorListView
+from .views.public.robots import robots_txt
 from .views.unsubscribe import UnsubscribeView
 
 admin.autodiscover()
@@ -43,40 +45,61 @@ urlpatterns += [
         "old/",
         include(
             [
-                # Meetings
+                # Meetings: legacy links, 301 to /meetings/ (#1668).
+                # No announce route: it sends email and nothing links to it.
                 path(
                     "meetings/",
                     include(
                         [
-                            # Meetings
-                            # /meetings/
-                            path("", MeetingsView.as_view(), name="meetings"),
-                            # Individual Meeting
-                            # /meeting/ID/
+                            # /old/meetings/
+                            path(
+                                "",
+                                RedirectView.as_view(
+                                    pattern_name="meetings",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meetings",
+                            ),
+                            # /old/meetings/ID/
                             path(
                                 "<int:pk>/",
-                                MeetingDetailView.as_view(),
-                                name="meeting-detail",
+                                RedirectView.as_view(
+                                    pattern_name="meeting-detail",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meeting-detail",
                             ),
-                            # /meeting/ID/announce/
+                            # /old/meetings/ID/attend/
                             path(
-                                "<int:pk>/announce/",
-                                meeting_announce,
-                                name="meeting-announce",
+                                "<int:pk>/attend/",
+                                RedirectView.as_view(
+                                    pattern_name="meeting-attend-start",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meeting-attend-start",
                             ),
-                            # Meeting sign up
-                            # /meeting/ID/sign-up/
+                            # /old/meetings/ID/register/
                             path(
                                 "<int:pk>/register/",
-                                meeting_sign_up,
-                                name="meeting-register",
+                                RedirectView.as_view(
+                                    pattern_name="meeting-register",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meeting-register",
                             ),
-                            # Meeting Calendar
-                            # /meeting/ID/calendar/
+                            # /old/meetings/ID/calendar/
                             path(
                                 "<int:pk>/calendar/",
-                                MeetingCalendarView.as_view(),
-                                name="meeting-calendar",
+                                RedirectView.as_view(
+                                    pattern_name="meeting-calendar",
+                                    permanent=True,
+                                    query_string=True,
+                                ),
+                                name="legacy-meeting-calendar",
                             ),
                         ],
                     ),
@@ -182,6 +205,26 @@ urlpatterns += [
                     SessionDetailView.as_view(),
                     name="session-detail",
                 ),
+                # Start endpoints: store an onboarding intent, never cached
+                path(
+                    "<int:pk>/enroll/",
+                    StartView.as_view(kind="session", role="guardian"),
+                    name="session-enroll-start",
+                ),
+                path(
+                    "<int:pk>/enroll/new-student/",
+                    StartView.as_view(
+                        kind="session",
+                        role="guardian",
+                        new_student=True,
+                    ),
+                    name="session-add-student-start",
+                ),
+                path(
+                    "<int:pk>/volunteer/",
+                    StartView.as_view(kind="session", role="mentor"),
+                    name="session-volunteer-start",
+                ),
                 # Password
                 # /classes/ID/password/
                 path(
@@ -280,10 +323,62 @@ urlpatterns += [
     # Welcome
     # /welcome/
     path("welcome/", WelcomeView.as_view(), name="welcome"),
+    path(
+        "welcome/add-student/",
+        StartView.as_view(kind="none", role="guardian", new_student=True),
+        name="add-student-start",
+    ),
+    path("welcome/done/", WelcomeDoneView.as_view(), name="welcome-done"),
 ]
 
 # Meetings
-urlpatterns += []
+urlpatterns += [
+    path(
+        "meetings/",
+        include(
+            [
+                # Meetings
+                # /meetings/
+                path("", MeetingsView.as_view(), name="meetings"),
+                # Individual Meeting
+                # /meetings/ID/
+                path(
+                    "<int:pk>/",
+                    MeetingDetailView.as_view(),
+                    name="meeting-detail",
+                ),
+                # Start endpoint: store an onboarding intent, never cached
+                # /meetings/ID/attend/
+                path(
+                    "<int:pk>/attend/",
+                    StartView.as_view(kind="meeting", role="mentor"),
+                    name="meeting-attend-start",
+                ),
+                # Announce
+                # /meetings/ID/announce/
+                path(
+                    "<int:pk>/announce/",
+                    meeting_announce,
+                    name="meeting-announce",
+                ),
+                # Register
+                # /meetings/ID/register/
+                path(
+                    "<int:pk>/register/",
+                    meeting_sign_up,
+                    name="meeting-register",
+                ),
+                # Calendar
+                # /meetings/ID/calendar/
+                path(
+                    "<int:pk>/calendar/",
+                    MeetingCalendarView.as_view(),
+                    name="meeting-calendar",
+                ),
+            ],
+        ),
+    ),
+]
 
 # Email unsubscribe
 urlpatterns += [
@@ -296,13 +391,7 @@ urlpatterns += [
 
 # robots.txt
 urlpatterns += [
-    path(
-        "robots.txt",
-        lambda r: HttpResponse(
-            "User-agent: *\nDisallow:\nSitemap: " + settings.SITE_URL + "/sitemap.xml",
-            content_type="text/plain",
-        ),
-    ),
+    path("robots.txt", robots_txt, name="robots-txt"),
 ]
 
 # Anymail

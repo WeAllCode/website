@@ -4,18 +4,22 @@ import arrow
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.html import strip_tags
+from django.views.decorators.http import require_POST
 from django.views.generic import DetailView
 from django.views.generic import ListView
 
 from coderdojochi.models import Meeting
 from coderdojochi.models import MeetingOrder
 from coderdojochi.models import Mentor
+from coderdojochi.onboarding import intent
 from coderdojochi.util import deliverable_recipients
 from coderdojochi.util import email
 from coderdojochi.util import email_daily_limit
@@ -114,8 +118,23 @@ class MeetingCalendarView(CalendarView):
         pass
 
 
+@login_required
 def meeting_sign_up(request, pk, template_name="meeting_sign_up.html"):
-    meeting_obj = get_object_or_404(Meeting, pk=pk)
+    meetings = Meeting.objects.filter()
+    if not request.user.is_staff:
+        meetings = meetings.filter(is_active=True)
+    meeting_obj = get_object_or_404(meetings, pk=pk)
+
+    role = intent.user_role(request.user)
+    if role is None:
+        intent.set_intent(request, "meeting", pk, "mentor")
+        return redirect("welcome")
+    if role == "guardian":
+        messages.info(
+            request,
+            "Meetings are for volunteers. Parents don't need to attend a meeting.",
+        )
+        return redirect("meeting-detail", pk)
 
     mentor = get_object_or_404(Mentor, user=request.user)
 
@@ -144,7 +163,9 @@ def meeting_sign_up(request, pk, template_name="meeting_sign_up.html"):
 
         else:
             if not settings.DEBUG:
-                ip = request.META["HTTP_X_FORWARDED_FOR"] or request.META["REMOTE_ADDR"]
+                ip = request.META.get("HTTP_X_FORWARDED_FOR") or request.META.get(
+                    "REMOTE_ADDR"
+                )
             else:
                 ip = request.META["REMOTE_ADDR"]
 
@@ -211,7 +232,7 @@ def meeting_sign_up(request, pk, template_name="meeting_sign_up.html"):
                 ),
             )
 
-        return redirect("meeting_detail", meeting_obj.id)
+        return redirect("meeting-detail", meeting_obj.id)
 
     return render(
         request,
@@ -220,13 +241,11 @@ def meeting_sign_up(request, pk, template_name="meeting_sign_up.html"):
     )
 
 
+# POST only: a GET (link prefetch, crawler, <img src>) must never send email.
+@require_POST
 def meeting_announce(request, pk):
     if not request.user.is_staff:
-        messages.error(
-            request,
-            "You do not have permission to access this page.",
-        )
-        return redirect("home")
+        raise PermissionDenied
 
     meeting_obj = get_object_or_404(Meeting, pk=pk)
 

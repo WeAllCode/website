@@ -1,23 +1,17 @@
 """Guard tests for the front-end rewrite (docs/plans/frontend-rewrite.md, task 1E).
 
-- ``LegacyRatchetTest``: templates (and the two Python modules that build HTML)
-  may only use Foundation, Bootstrap 3, Font Awesome or Glyphicons classes if
-  they are listed in ``LEGACY_TEMPLATES`` / ``LEGACY_PYTHON``. Each checkpoint
-  removes the files it migrates, so the lists only shrink.
+- ``LegacyRatchetTest``: no template (and no Python module that builds HTML)
+  uses a Foundation, Bootstrap 3, Font Awesome or Glyphicons class, or a
+  Bootstrap/Foundation ``data-*`` attribute. CP1 to CP4 allowed a shrinking list
+  of files; CP5 migrated the last of them.
 - ``RemovedLibrariesTest``: no rendered page loads a library that has been
   removed, and django-bootstrap3 is gone.
 - ``DeadFilesTest``: dead front-end code deleted in Checkpoint 1 stays deleted.
 
-Refresh the ratchet sets after a checkpoint (prints both sets as Python)::
-
-    EMAIL_BACKEND=anymail.backends.test.EmailBackend RESEND_API_KEY= \\
-    DJANGO_SETTINGS_MODULE=coderdojochi.test_settings uv run python manage.py \\
-    shell -c "from coderdojochi.tests.test_frontend_stack import print_legacy_sets; print_legacy_sets()"
-
 The legacy class names live in ``legacy_class_tokens.txt`` next to this file
 (about 1,100 names: too long for a readable constant, and the CSS it comes from
-is deleted in CP4/CP5). Regenerate it, while the legacy CSS still exists, with
-``write_token_file()`` the same way.
+is deleted in CP4/CP5). Regenerate it with ``write_token_file()`` from
+``manage.py shell``; deleted sources are read from git (``LEGACY_CSS_COMMIT``).
 """
 
 import ast
@@ -25,7 +19,6 @@ import hashlib
 import importlib.util
 import re
 import subprocess
-import sys
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
@@ -63,77 +56,24 @@ TEMPLATE_DIRS = [
 ]
 # HTML emails use inline styles and are out of scope.
 TEMPLATE_EXCLUDES = ["accounts/templates/account/email/"]
-PYTHON_GLOBS = ["coderdojochi/forms.py", "coderdojochi/templatetags/*.py"]
-
-# Templates that still use a legacy class or attribute. Only ever remove lines.
-LEGACY_TEMPLATES = frozenset(
-    {
-        "accounts/templates/account/_base.html",
-        "accounts/templates/account/_field.html",
-        "accounts/templates/account/_form.html",
-        "accounts/templates/account/email.html",
-        "accounts/templates/account/email_confirm.html",
-        "accounts/templates/account/guardian/home.html",
-        "accounts/templates/account/login.html",
-        "accounts/templates/account/logout.html",
-        "accounts/templates/account/mentor/home.html",
-        "accounts/templates/account/password_change.html",
-        "accounts/templates/account/password_reset.html",
-        "accounts/templates/account/password_reset_from_key.html",
-        "accounts/templates/account/password_set.html",
-        "accounts/templates/account/signup.html",
-        "accounts/templates/socialaccount/connections.html",
-        "accounts/templates/socialaccount/signup.html",
-        "accounts/templates/socialaccount/snippets/provider_list.html",
-        "coderdojochi/templates/_messages_bootstrap.html",
-        "coderdojochi/templates/coderdojochi/mentor_detail.html",
-        "coderdojochi/templates/coderdojochi/mentor_list.html",
-        "coderdojochi/templates/dashboard/admin.html",
-        "coderdojochi/templates/dashboard/meeting_check_in.html",
-        "coderdojochi/templates/dashboard/session_check_in.html",
-        "coderdojochi/templates/dashboard/session_check_in_mentors.html",
-        "coderdojochi/templates/dashboard/session_donations.html",
-        "coderdojochi/templates/dashboard/session_stats.html",
-        "coderdojochi/templates/guardian/session_detail.html",
-        "coderdojochi/templates/guardian/session_sign_up.html",
-        "coderdojochi/templates/meeting_detail.html",
-        "coderdojochi/templates/meeting_sign_up.html",
-        "coderdojochi/templates/meetings.html",
-        "coderdojochi/templates/mentor/session_detail.html",
-        "coderdojochi/templates/mentor/session_sign_up.html",
-        "coderdojochi/templates/public/session_detail.html",
-        "coderdojochi/templates/session_partner_password.html",
-        "coderdojochi/templates/student_detail.html",
-        "coderdojochi/templates/unsubscribe.html",
-        "coderdojochi/templates/welcome.html",
-        "weallcode/templates/weallcode/_svgs.html",
-        "weallcode/templates/weallcode/associate_board.html",
-        "weallcode/templates/weallcode/home.html",
-        "weallcode/templates/weallcode/join_us.html",
-        "weallcode/templates/weallcode/our_story.html",
-        "weallcode/templates/weallcode/privacy.html",
-        "weallcode/templates/weallcode/programs.html",
-        "weallcode/templates/weallcode/programs_summer_camps.html",
-        "weallcode/templates/weallcode/snippets/class.html",
-        "weallcode/templates/weallcode/snippets/poster.html",
-        "weallcode/templates/weallcode/snippets/posters.html",
-        "weallcode/templates/weallcode/snippets/team_member.html",
-        "weallcode/templates/weallcode/team.html",
-    },
-)
-
-# Python modules whose string literals still hold a legacy class or attribute.
-LEGACY_PYTHON = frozenset(
-    {
-        "coderdojochi/forms.py",
-        "coderdojochi/templatetags/coderdojochi_extras.py",
-    },
-)
+PYTHON_GLOBS = [
+    "coderdojochi/forms.py",
+    "coderdojochi/templatetags/*.py",
+    "coderdojochi/onboarding/*.py",
+    "accounts/templatetags/*.py",
+]
 
 LEGACY_CSS = {
     "foundation": "weallcode/static/weallcode/css/foundation.min.css",
     "bootstrap": "coderdojochi/static/vendor/bootstrap3/css/bootstrap.min.css",
     "app": "weallcode/static/weallcode/css/app.css",
+}
+# Last commit that had each deleted source (app.css: CP1; foundation: CP3;
+# bootstrap: CP4 plus the onboarding PR, the base of CP5).
+LEGACY_CSS_COMMIT = {
+    "app": "25ce01b7",
+    "foundation": "788c94b7",
+    "bootstrap": "39378e2e",
 }
 
 # Font Awesome 4/5 and Glyphicons, matched by name rather than listed.
@@ -251,19 +191,6 @@ def scan_python():
     return {rel: found for rel, found in hits.items() if found}
 
 
-def print_legacy_sets():
-    """Print ``LEGACY_TEMPLATES`` and ``LEGACY_PYTHON`` for the current tree."""
-    out = []
-    for name, found in [
-        ("LEGACY_TEMPLATES", scan_templates()),
-        ("LEGACY_PYTHON", scan_python()),
-    ]:
-        out.append(f"{name} = frozenset(\n    {{")
-        out.extend(f'        "{rel}",' for rel in sorted(found))
-        out.append(f"    }},\n)\n# {len(found)} files\n")
-    sys.stdout.write("\n".join(out))
-
-
 def css_class_selectors(css):
     """Class names used in the selectors of a stylesheet."""
     css = re.sub(r"/\*.*?\*/", " ", css, flags=re.DOTALL)
@@ -287,17 +214,17 @@ def write_token_file():
     which 2C drops), minus the Font Awesome / Glyphicon names ``ICON_CLASS``
     already matches.
 
-    app.css was deleted in CP2 (split into brand.css / brand-legacy.css), so
-    this reads it from git at the last commit that had it (25ce01b7, CP1).
+    app.css was deleted in CP2 (split into brand.css / brand-legacy.css) and
+    foundation.min.css in CP4, so a deleted source is read from git at the
+    last commit that had it (``LEGACY_CSS_COMMIT``).
     """
-    sources = {
-        key: (REPO / rel).read_text()
-        for key, rel in LEGACY_CSS.items()
-        if (REPO / rel).exists()
-    }
-    if "app" not in sources:
-        sources["app"] = subprocess.run(  # noqa: S603 (fixed argv, dev helper)
-            ["git", "-C", str(REPO), "show", f"25ce01b7:{LEGACY_CSS['app']}"],  # noqa: S607
+    sources = {}
+    for key, rel in LEGACY_CSS.items():
+        if (REPO / rel).exists():
+            sources[key] = (REPO / rel).read_text()
+            continue
+        sources[key] = subprocess.run(  # noqa: S603 (fixed argv, dev helper)
+            ["git", "-C", str(REPO), "show", f"{LEGACY_CSS_COMMIT[key]}:{rel}"],  # noqa: S607
             capture_output=True,
             text=True,
             check=True,
@@ -334,41 +261,13 @@ class LegacyRatchetTest(SimpleTestCase):
         assert {"cell", "grid-x", "callout", "form-control", "navbar"} <= LEGACY_CLASSES
         assert "main-menu" not in LEGACY_CLASSES
 
-    def test_no_new_legacy_templates(self):
-        found = scan_templates()
-        new = {rel: sorted(hits) for rel, hits in found.items()}
-        new = {rel: hits for rel, hits in new.items() if rel not in LEGACY_TEMPLATES}
-        assert not new, (
-            f"Templates use legacy classes but aren't in LEGACY_TEMPLATES: {new}"
-        )
+    def test_no_legacy_templates(self):
+        found = {rel: sorted(hits) for rel, hits in scan_templates().items()}
+        assert not found, f"Templates use legacy classes or attributes: {found}"
 
-    def test_legacy_templates_still_legacy(self):
-        found = scan_templates()
-        for rel in sorted(LEGACY_TEMPLATES):
-            with self.subTest(template=rel):
-                assert (REPO / rel).exists(), (
-                    f"{rel} is gone: remove it from LEGACY_TEMPLATES"
-                )
-                assert rel in found, (
-                    f"{rel} has no legacy classes left: remove it from LEGACY_TEMPLATES"
-                )
-
-    def test_no_new_legacy_python(self):
-        found = scan_python()
-        new = {rel: sorted(hits) for rel, hits in found.items()}
-        new = {rel: hits for rel, hits in new.items() if rel not in LEGACY_PYTHON}
-        assert not new, f"Python HTML uses legacy classes, not in LEGACY_PYTHON: {new}"
-
-    def test_legacy_python_still_legacy(self):
-        found = scan_python()
-        for rel in sorted(LEGACY_PYTHON):
-            with self.subTest(module=rel):
-                assert (REPO / rel).exists(), (
-                    f"{rel} is gone: remove it from LEGACY_PYTHON"
-                )
-                assert rel in found, (
-                    f"{rel} has no legacy classes left: remove it from LEGACY_PYTHON"
-                )
+    def test_no_legacy_python(self):
+        found = {rel: sorted(hits) for rel, hits in scan_python().items()}
+        assert not found, f"Python HTML uses legacy classes or attributes: {found}"
 
     def test_scanner(self):
         assert legacy_hits('<div class="cell main-menu">') == {"cell"}
@@ -390,8 +289,22 @@ class LegacyRatchetTest(SimpleTestCase):
 
 # Substrings of asset URLs for libraries removed so far. Later checkpoints append.
 # Public = pages on the weallcode base; dashboard = /admin/ and the check-in pages.
-REMOVED_PUBLIC = ["js-datepicker", "jquery", "what-input", "foundation.min.js"]
-REMOVED_DASHBOARD = ["js-datepicker"]
+REMOVED_PUBLIC = [
+    "js-datepicker",
+    "jquery",
+    "what-input",
+    "foundation",
+    "fontawesome5",
+    "legacy.css",  # legacy.css and brand-legacy.css (CP4)
+]
+REMOVED_DASHBOARD = [
+    "js-datepicker",
+    "jquery",
+    "bootstrap",
+    "font-awesome",
+    "fontawesome4",
+    "glyphicons",
+]
 
 
 class _InputCollector(HTMLParser):
@@ -477,7 +390,7 @@ class RemovedLibrariesTest(TestCase):
         self.assert_not_removed(self.get_html(path), path, REMOVED_PUBLIC)
 
     def test_welcome_birthday_is_native_date_input(self):
-        # A mentor without a name gets the MentorForm, which has the birthday.
+        # A mentor without a birthday, phone or zip gets the volunteer step.
         user = get_user_model().objects.create_user(
             username="new-mentor",
             email="new-mentor@example.com",
@@ -529,6 +442,19 @@ DEAD_FILES = [
     "coderdojochi/templates/_topnav.html",
     "weallcode/templates/weallcode/contact.html",
     "weallcode/templates/weallcode/snippets/card.html",
+    # Deleted in 4G.
+    "weallcode/static/weallcode/css/legacy.css",
+    "weallcode/static/weallcode/css/foundation.min.css",
+    "weallcode/static/weallcode/css/foundation.css",
+    "weallcode/static/weallcode/css/brand-legacy.css",
+    "coderdojochi/static/vendor/foundation",
+    "coderdojochi/static/vendor/fontawesome5",
+    "coderdojochi/static/vendor/what-input",
+    # Deleted in CP5.
+    "coderdojochi/templates/_messages_bootstrap.html",
+    "coderdojochi/static/vendor/jquery",
+    "coderdojochi/static/vendor/bootstrap3",
+    "coderdojochi/static/vendor/fontawesome4",
 ]
 
 # Deleted in 1B: (module, name).

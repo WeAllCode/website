@@ -29,9 +29,9 @@ class FormPartialTest(SimpleTestCase):
     def test_help_text_is_shown_and_becomes_a_plain_title(self):
         html = self.render(FieldForm())
         assert 'title="Your full name"' in html
-        assert "<div>Your <b>full</b> name</div>" in html
+        assert '<div class="mb-1"><small>Your <b>full</b> name</small></div>' in html
 
-    def test_plain_mode_has_no_bootstrap_classes(self):
+    def test_markup_has_no_bootstrap_classes(self):
         html = self.render(FieldForm({}))
         for name in (
             "form-group",
@@ -46,17 +46,6 @@ class FormPartialTest(SimpleTestCase):
         assert "<div>This field is required.</div>" in html
         assert "Whole form is wrong" in html
         assert 'class="own"' in html
-
-    def test_bootstrap_mode_keeps_bootstrap_classes(self):
-        html = self.render(FieldForm({}), bootstrap=True)
-        assert (
-            '<div class="form-group has-error"><label class="control-label" for="id_name">'
-            in html
-        )
-        assert 'class="form-control"' in html
-        assert 'class="form-control own"' in html
-        assert '<div class="help-block">This field is required.</div>' in html
-        assert 'class="alert alert-danger alert-dismissable alert-link"' in html
 
     def test_checkbox_label_wraps_the_input_and_keeps_its_link(self):
         html = self.render(FieldForm())

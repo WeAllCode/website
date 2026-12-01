@@ -58,7 +58,9 @@ SECURE_CONTENT_TYPE_NOSNIFF = env.bool(
 X_FRAME_OPTIONS = "DENY"
 # https://docs.djangoproject.com/en/dev/ref/settings/#session-cookie-httponly
 SESSION_COOKIE_HTTPONLY = True
-# CSRF_COOKIE_HTTPONLY stays False (Django default) so page JS can read csrftoken.
+# https://docs.djangoproject.com/en/dev/ref/settings/#csrf-cookie-httponly
+# No page JS reads csrftoken (cdc.js and jQuery are gone; forms use {% csrf_token %}).
+CSRF_COOKIE_HTTPONLY = True
 
 if not DEBUG:
     # Secure cookies and HSTS whenever DEBUG is off, independent of
@@ -311,11 +313,12 @@ DEFAULT_META_TITLE = env("DEFAULT_META_TITLE", default="")
 
 
 # django allauth
-LOGIN_REDIRECT_URL = "/account"
-LOGIN_URL = "/account/login"
+LOGIN_REDIRECT_URL = "/account/"
+LOGIN_URL = "/account/login/"
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_AUTHENTICATION_METHOD = "email"
 ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
 ACCOUNT_USER_DISPLAY = "accounts.display.user_display"
 ACCOUNT_SIGNUP_FORM_CLASS = "coderdojochi.forms.SignupForm"
 SOCIALACCOUNT_ADAPTER = "coderdojochi.social_account_adapter.SocialAccountAdapter"

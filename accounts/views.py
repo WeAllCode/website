@@ -5,13 +5,12 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
 from django.shortcuts import redirect
 from django.shortcuts import render
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
 from meta.views import MetadataMixin
 
-from coderdojochi.forms import CDCModelForm
+from coderdojochi.forms import AccountUserForm
 from coderdojochi.forms import GuardianForm
 from coderdojochi.forms import MentorForm
 from coderdojochi.models import Guardian
@@ -20,6 +19,7 @@ from coderdojochi.models import Mentor
 from coderdojochi.models import MentorOrder
 from coderdojochi.models import Order
 from coderdojochi.models import Student
+from coderdojochi.onboarding import intent
 
 
 class SignupView(MetadataMixin, AllAuthSignupView):
@@ -55,13 +55,12 @@ class AccountHomeView(MetadataMixin, TemplateView):
     def dispatch(self, *args, **kwargs):
         if not self.request.user.role:
             if "next" in self.request.GET:
-                return redirect(
-                    f"{reverse('welcome')}?next={self.request.GET['next']}",
+                intent.intent_from_legacy_next(self.request)
+            else:
+                messages.warning(
+                    self.request,
+                    "Tell us a little about yourself before going on account.",
                 )
-            messages.warning(
-                self.request,
-                "Tell us a little about yourself before going on account.",
-            )
             return redirect("welcome")
 
         return super().dispatch(*args, **kwargs)
@@ -118,7 +117,7 @@ class AccountHomeView(MetadataMixin, TemplateView):
             mentor.first_name
             and mentor.last_name
             and mentor.avatar
-            and mentor.background_check
+            and not mentor.needs_background_check
             and past_sessions.count() > 0
         ):
             account_complete = True
@@ -176,7 +175,7 @@ class AccountHomeView(MetadataMixin, TemplateView):
         context = self.get_context_data(**kwargs)
 
         context["form"] = MentorForm(instance=context["mentor"])
-        context["user_form"] = CDCModelForm(instance=context["mentor"].user)
+        context["user_form"] = AccountUserForm(instance=context["mentor"].user)
 
         return render(self.request, "account/mentor/home.html", context)
 
@@ -184,7 +183,7 @@ class AccountHomeView(MetadataMixin, TemplateView):
         context = self.get_context_data(**kwargs)
 
         context["form"] = GuardianForm(instance=context["guardian"])
-        context["user_form"] = CDCModelForm(instance=context["guardian"].user)
+        context["user_form"] = AccountUserForm(instance=context["guardian"].user)
 
         return render(self.request, "account/guardian/home.html", context)
 
@@ -208,7 +207,7 @@ class AccountHomeView(MetadataMixin, TemplateView):
             instance=mentor,
         )
 
-        user_form = CDCModelForm(
+        user_form = AccountUserForm(
             self.request.POST,
             self.request.FILES,
             instance=mentor.user,
@@ -238,7 +237,7 @@ class AccountHomeView(MetadataMixin, TemplateView):
 
         form = GuardianForm(self.request.POST, instance=guardian)
 
-        user_form = CDCModelForm(self.request.POST, instance=guardian.user)
+        user_form = AccountUserForm(self.request.POST, instance=guardian.user)
 
         if form.is_valid() and user_form.is_valid():
             form.save()

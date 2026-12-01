@@ -1,6 +1,6 @@
 # infra/vm — the wac-web VM
 
-Everything that runs on the single e2-micro VM (Debian 12, IPv6-only): Postgres 17, Caddy, gunicorn for prod and staging, a pull-based deploy and a nightly backup. Terraform (`infra/terraform/`) creates the VM and passes `provision.sh` as its startup script.
+Everything that runs on the single e2-micro VM (Debian 12, public over IPv6 only; internal IPv4 for IAP SSH): Postgres 17, Caddy, gunicorn for prod and staging, a pull-based deploy and a nightly backup. Terraform (`infra/terraform/`) creates the VM and passes `provision.sh` as its startup script.
 
 ## How files reach the VM
 
@@ -148,7 +148,10 @@ sudo -u wac pg_restore -L toc --no-owner --no-acl --role=wac -d wac dump
 - `wac-reminders.timer` runs `manage.py send_reminders` for **prod only** at 10:00 and 14:00 America/Chicago (`Persistent=true`). Staging has no timer, so it never emails real users.
 - It emails guardians and mentors of active orders on active sessions: a week reminder 2-7 days before the class, a day reminder in the last 24 hours. Classes that already started are skipped.
 - Each order's `week_reminder_sent` / `day_reminder_sent` is set before its email goes out, so a rerun or catch-up never sends twice. A failed send is logged to Sentry and not retried.
-- Each run sends at most half of `EMAIL_DAILY_LIMIT` (two runs a day); the rest wait for the next run. Day reminders go first.
+- The same run also sends two optional emails, both stopped by the unsubscribe link:
+  - **First class (#811):** to the guardian of a student checked in to their first class, at the first run at least 20 minutes after the class ends (so usually the 14:00 run for a morning class). Skipped once the class is more than 2 days old. Flag: `Order.first_class_email_sent`.
+  - **Volunteer birthday (#762):** to active mentors on their birthday (Feb 29 birthdays get it on Feb 28 in other years). Flag: `Mentor.birthday_email_year`.
+- Each run sends at most half of `EMAIL_DAILY_LIMIT` (two runs a day); the rest wait for the next run. Day reminders go first, then first-class, then birthday emails.
 - **Off until turned on.** The service runs only while `/etc/wac/reminders-enabled` exists. No deploy or provision creates it, so shipping this sends nothing.
   - On: `sudo touch /etc/wac/reminders-enabled`
   - Off: `sudo rm /etc/wac/reminders-enabled`. Don't `disable` the timer instead: the next prod deploy re-enables it.
@@ -165,9 +168,21 @@ journalctl -u google-startup-scripts    # provision.sh output (also on the seria
 systemctl list-timers 'wac-*'
 ```
 
-## Admin access (serial console)
+## Admin access
 
-There is no SSH (no rule, no port 80, no IPv4). To get in:
+### IAP SSH (first choice)
+
+```sh
+CLOUDSDK_ACTIVE_CONFIG_NAME=wac gcloud compute ssh wac-web --zone us-central1-a --tunnel-through-iap
+```
+
+SSH is open only to IAP's TCP-forwarding range (`35.235.240.0/20`, Terraform `iap_ssh`), which reaches nic0's internal IPv4. OS Login is on, so your account needs IAP-tunnel and OS Login roles (project owners have them).
+
+The VM has an internal IPv4 but no IPv4 egress (no Cloud NAT, no external IPv4), so IPv4-only hosts (e.g. `github.com`'s A records) time out; use hosts with IPv6 (preferred). Google APIs work over Private Google Access.
+
+### Serial console (fallback)
+
+When IAP SSH is down:
 
 1. Set Terraform `serial_console = true` and set metadata `wac-serial-password-hash` to a crypt hash, for example `openssl passwd -6`.
 2. Reboot, or re-run the startup script.
